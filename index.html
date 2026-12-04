@@ -373,7 +373,7 @@ const UI = {
     diaryEyebrow: "每日札記", diaryTitle: "翻開每一天", diarySub: "點開每一天，看照片與文字",
     scrapbookEyebrow: "照片剪貼簿", scrapbookTitle: "把風景貼在牆上", scrapbookSub: "一些捨不得刪掉的照片，散落成回憶。",
     letterEyebrow: "寫給自己", letterTitle: "一封信，寄給未來的你", letterHint: "點一下信封，展開整封信", letterGreeting: "親愛的自己，",
-    footerNote: "示範行程 · 由 AI 生成之旅程地圖範本", footerMap: "地圖 © OpenStreetMap contributors © CARTO", switchTo: "EN"
+    footerNote: "示範行程 · 由 AI 生成之旅程地圖範本", footerMap: "地圖 © Esri · OpenStreetMap contributors", switchTo: "EN"
   },
   en: {
     eyebrow: "A Travel Journal · WEST COAST", title: "West Coast Road Trip",
@@ -384,7 +384,7 @@ const UI = {
     diaryEyebrow: "Daily Notes", diaryTitle: "Open Each Day", diarySub: "Tap each day to open photos & notes",
     scrapbookEyebrow: "Photo Scrapbook", scrapbookTitle: "Pinning the Scenery", scrapbookSub: "Photos too good to delete, scattered into memories.",
     letterEyebrow: "A Letter to Myself", letterTitle: "A letter, addressed to the future you", letterHint: "Tap the envelope to unfold the letter", letterGreeting: "Dear me,",
-    footerNote: "Sample itinerary · AI-generated travel map template", footerMap: "Map © OpenStreetMap contributors © CARTO", switchTo: "中文"
+    footerNote: "Sample itinerary · AI-generated travel map template", footerMap: "Map © Esri · OpenStreetMap contributors", switchTo: "中文"
   }
 };
 
@@ -602,10 +602,10 @@ function initTripMap(){
   map = L.map('map', { scrollWheelZoom:false, dragging: !isTouch, zoomControl:false });
   L.control.zoom({ position:'bottomright' }).addTo(map);
 
-  const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', { attribution:'&copy; OpenStreetMap contributors &copy; CARTO', subdomains:'abcd', maxZoom:19 });
+  const esriDark = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution:'&copy; Esri & OpenStreetMap contributors', maxZoom:18 });
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'&copy; OpenStreetMap contributors', maxZoom:19 });
-  dark.on('tileerror', function(){ if(!map.__fallback){ map.__fallback=true; dark.remove(); osm.addTo(map); } });
-  dark.addTo(map);
+  esriDark.on('tileerror', function(){ if(!map.__fallback){ map.__fallback=true; esriDark.remove(); osm.addTo(map); } });
+  esriDark.addTo(map);
 
   futureLine = L.polyline(coords, { color:'#33405c', weight:2, opacity:.75, dashArray:'6 10' }).addTo(map);
   traveledLine = L.polyline([], { className:'traveled-line', color:'#f5b942', weight:3.5, opacity:.95 }).addTo(map);
