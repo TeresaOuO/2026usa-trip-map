@@ -91,7 +91,8 @@
 
   .gallery{ position:relative; height:230px; overflow:hidden; background:#000; touch-action:pan-y; }
   .gallery-track{ display:flex; height:100%; transition:transform .45s cubic-bezier(.4,0,.2,1); }
-  .gallery-track img{ flex:0 0 100%; height:100%; object-fit:cover; -webkit-user-drag:none; user-select:none; pointer-events:none; }
+  .gallery-track img, .gallery-track video{ flex:0 0 100%; width:100%; height:100%; object-fit:cover; }
+  .gallery-track img{ -webkit-user-drag:none; user-select:none; pointer-events:none; }
   .gallery-btn{ position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; border:1px solid rgba(255,255,255,.3); font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:.9; transition:opacity .25s ease, background .25s ease; padding:0 0 2px; }
   .gallery-btn:hover{ background:rgba(0,0,0,.75); opacity:1; }
   .gallery-btn.prev{ left:10px; } .gallery-btn.next{ right:10px; }
@@ -112,7 +113,7 @@
   .map-chip b{ color:var(--gold); margin-right:6px; }
   .stop-marker{ width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, #f7c95d, #f09d2e); color:#16130a; font-weight:700; font-size:15px; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 6px 18px rgba(0,0,0,.5); transition:transform .25s ease, box-shadow .25s ease; }
   .stop-marker.is-active{ transform:scale(1.28); box-shadow:0 0 0 6px rgba(245,185,66,.18), 0 8px 24px rgba(0,0,0,.6); }
-  .traveled-line{ filter:drop-shadow(0 0 6px rgba(245,185,66,.55)); }
+  .traveled-line{ filter:drop-shadow(0 0 6px rgba(229,62,62,.5)); }
 
   /* ===== 區塊標題 ===== */
   .sec{ max-width:960px; margin:0 auto; padding:30px 28px 40px; }
@@ -124,7 +125,7 @@
   /* ===== 每日札記（兩欄式） ===== */
   .diary-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
   .day-cover{ position:relative; height:200px; border-radius:14px; overflow:hidden; cursor:pointer; border:1px solid var(--card-border); box-shadow:var(--shadow); background:#000; }
-  .day-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .day-cover img, .day-cover video{ width:100%; height:100%; object-fit:cover; display:block; }
   .cov-ph{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
   .cov-icon{ font-size:52px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
   .cov-meta{ position:absolute; left:0; right:0; bottom:0; padding:36px 14px 12px; background:linear-gradient(to top, rgba(0,0,0,.75), transparent); display:flex; flex-direction:column; gap:2px; text-align:left; }
@@ -158,7 +159,7 @@
   .lightbox{ position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.86); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; }
   .lightbox.open{ display:flex; }
   .lb-stage{ max-width:86vw; display:flex; flex-direction:column; align-items:center; }
-  .lb-stage img{ max-width:86vw; max-height:78vh; object-fit:contain; border-radius:8px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .lb-stage img, .lb-stage video{ max-width:86vw; max-height:78vh; object-fit:contain; border-radius:8px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
   .lb-ph{ width:min(560px,82vw); height:min(520px,70vh); border-radius:10px; display:flex; align-items:center; justify-content:center; }
   .lb-caption{ margin-top:14px; color:#e8ecf7; font-family:var(--f); font-size:1.05rem; }
   .lb-close, .lb-prev, .lb-next{ position:absolute; z-index:1; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); color:#fff; font-size:22px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
@@ -412,8 +413,9 @@ function buildHeader(){
 function placeholderHTML(s){
   return `<div class="photo" style="background:linear-gradient(135deg, ${s.colors[0]}, ${s.colors[1]})"><span class="photo-icon">${s.icon}</span><span class="photo-label">${stopTitle(s)}</span><span class="photo-badge">${t('photoBadge')}</span></div>`;
 }
+function isVideo(src){ return /\.(mp4|webm|ogg|mov|m4v)([?#].*)?$/i.test(src); }
 function galleryHTML(photos, alt){
-  const items = photos.map((p,i)=>`<img src="${p}" alt="${alt} ${i+1}" loading="lazy">`).join('');
+  const items = photos.map((p,i)=> isVideo(p) ? `<video src="${p}" controls playsinline></video>` : `<img src="${p}" alt="${alt} ${i+1}" loading="lazy">`).join('');
   const dots = photos.map((_,i)=>`<span class="dot${i===0?' active':''}" data-i="${i}"></span>`).join('');
   const single = photos.length <= 1;
   return `<div class="gallery" data-len="${photos.length}"><div class="gallery-track">${items}</div>${single?'':`<button class="gallery-btn prev" aria-label="上一張">‹</button><button class="gallery-btn next" aria-label="下一張">›</button><span class="gallery-count">1 / ${photos.length}</span><div class="dots">${dots}</div>`}</div>`;
@@ -426,9 +428,12 @@ function cardHTML(s, i){
 
 function coverHTML(s, i){
   const num = String(i+1).padStart(2,'0');
-  const media = (s.photos && s.photos.length)
-    ? `<img src="${s.photos[0]}" alt="${stopTitle(s)}" loading="lazy">`
-    : `<div class="cov-ph" style="background:linear-gradient(150deg, ${s.colors[0]}, ${s.colors[1]})"><span class="cov-icon">${s.icon}</span></div>`;
+  let media;
+  if (s.photos && s.photos.length){
+    media = isVideo(s.photos[0]) ? `<video src="${s.photos[0]}" muted playsinline preload="metadata"></video>` : `<img src="${s.photos[0]}" alt="${stopTitle(s)}" loading="lazy">`;
+  } else {
+    media = `<div class="cov-ph" style="background:linear-gradient(150deg, ${s.colors[0]}, ${s.colors[1]})"><span class="cov-icon">${s.icon}</span></div>`;
+  }
   return `<div class="day-cover" data-i="${i}">${media}<div class="cov-meta"><span class="cov-no">DAY ${num}</span><span class="cov-title">${stopTitle(s)}</span></div></div>`;
 }
 
@@ -502,7 +507,10 @@ function initDiary(){
 let lbItems=[], lbIndex=0;
 function renderLightbox(){
   const stage=document.getElementById('lb-stage'); const it=lbItems[lbIndex];
-  if(it.img) stage.innerHTML=`<img src="${it.img}" alt="照片">`;
+  if(it.img){
+    if(isVideo(it.img)) stage.innerHTML=`<video src="${it.img}" controls playsinline autoplay></video>`;
+    else stage.innerHTML=`<img src="${it.img}" alt="照片">`;
+  }
   else stage.innerHTML=`<div class="lb-ph" style="background:linear-gradient(135deg, ${it.colors[0]}, ${it.colors[1]})"><span style="font-size:90px">${it.icon}</span></div>`;
   if(it.cap) stage.insertAdjacentHTML('beforeend',`<div class="lb-caption">${it.cap}</div>`);
   document.getElementById('lb-prev').style.display = lbItems.length>1?'flex':'none';
@@ -602,13 +610,13 @@ function initTripMap(){
   map = L.map('map', { scrollWheelZoom:false, dragging: !isTouch, zoomControl:false });
   L.control.zoom({ position:'bottomright' }).addTo(map);
 
-  const esriDark = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution:'&copy; Esri & OpenStreetMap contributors', maxZoom:18 });
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'&copy; OpenStreetMap contributors', maxZoom:19 });
-  esriDark.on('tileerror', function(){ if(!map.__fallback){ map.__fallback=true; esriDark.remove(); osm.addTo(map); } });
-  esriDark.addTo(map);
+  const osmColor = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'&copy; OpenStreetMap contributors', maxZoom:19 });
+  const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution:'&copy; Esri & OpenStreetMap contributors', maxZoom:19 });
+  osmColor.on('tileerror', function(){ if(!map.__fallback){ map.__fallback=true; osmColor.remove(); esriStreet.addTo(map); } });
+  osmColor.addTo(map);
 
-  futureLine = L.polyline(coords, { color:'#33405c', weight:2, opacity:.75, dashArray:'6 10' }).addTo(map);
-  traveledLine = L.polyline([], { className:'traveled-line', color:'#f5b942', weight:3.5, opacity:.95 }).addTo(map);
+  futureLine = L.polyline(coords, { color:'#94a3b8', weight:2, opacity:.85, dashArray:'6 10' }).addTo(map);
+  traveledLine = L.polyline([], { className:'traveled-line', color:'#e53e3e', weight:3.5, opacity:.95 }).addTo(map);
   markers = stops.map((s,i)=>{
     const icon = L.divIcon({ className:'stop-marker', html:`<span>${i+1}</span>`, iconSize:[34,34], iconAnchor:[17,17] });
     const m = L.marker(s.latlng, { icon }).addTo(map);
