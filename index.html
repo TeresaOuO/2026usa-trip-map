@@ -47,7 +47,10 @@
   .story{ padding:10px clamp(18px,4vw,52px) 60px; position:relative; }
   .story::before{ content:""; position:absolute; left:clamp(18px,3.4vw,40px); top:0; bottom:0; width:1px; background:linear-gradient(to bottom, transparent, var(--track) 6%, var(--track) 92%, transparent); }
 
-  .day-card{ position:relative; padding:0 0 44px clamp(58px,8vw,92px); opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .day-head{ display:flex; align-items:baseline; gap:10px; padding:6px 0 4px clamp(58px,8vw,92px); margin-top:6px; color:var(--muted); }
+  .day-head .dh-no{ color:var(--gold); font-size:1.05rem; }
+  .day-head .dh-date{ color:var(--teal); font-size:.88rem; }
+  .day-card{ position:relative; padding:0 0 38px clamp(58px,8vw,92px); opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
   .day-card.in-view{ opacity:1; transform:none; }
   .day-card::before{ content:""; position:absolute; left:clamp(18px,3.4vw,40px); top:6px; width:13px; height:13px; border-radius:50%; background:var(--bg); border:3px solid var(--teal); transform:translateX(-6px); transition:box-shadow .4s ease, background .4s ease; }
   .day-card.active::before{ background:var(--gold); border-color:var(--gold); box-shadow:0 0 0 6px rgba(245,185,66,.15); }
@@ -110,6 +113,8 @@
   .tl-item::before{ content:""; position:absolute; left:-24px; top:6px; width:11px; height:11px; border-radius:50%; background:var(--gold); }
   .tl-name{ font-size:1rem; color:var(--text); }
   .tl-note{ font-size:.85rem; color:var(--muted); }
+  .tl-media{ margin-top:8px; }
+  .tl-media .photo, .tl-media .gallery{ height:170px; border-radius:8px; }
   .dd-stay{ margin-top:14px; font-size:.9rem; color:var(--teal); }
 
   .stays-map{ height:420px; border-radius:14px; border:1px solid var(--card-border); box-shadow:var(--shadow); }
@@ -260,9 +265,9 @@ const PALETTE = ["#e74c3c","#e67e22","#f1c40f","#2ecc71","#1abc9c","#3498db","#9
 
 const days = [
   { date:"10/4", title:"飛抵鳳凰城", en:"Arrive in Phoenix", icon:"✈️", points:[], stay:{ latlng:[35.21510,-111.57816], note:"剛下飛機，直奔住宿休息" } },
-  { date:"10/5", title:"羚羊谷 · 馬蹄灣", en:"Antelope Canyon & Horseshoe Bend", icon:"🪨", points:[{name:"羚羊谷",latlng:[36.90201,-111.41007]},{name:"馬蹄灣",latlng:[36.87974,-111.51040]}], stay:null },
+  { date:"10/5", title:"羚羊谷 · 馬蹄灣", en:"Antelope Canyon & Horseshoe Bend", icon:"🪨", points:[{name:"羚羊谷",latlng:[36.90201,-111.41007]},{name:"馬蹄灣",latlng:[36.87974,-111.51040]}], stay:{ latlng:[35.25109,-112.19739], note:"La Quinta Inn & Suites Williams" } },
   { date:"10/6", title:"大峽谷 → 拉斯維加斯", en:"Grand Canyon → Las Vegas", icon:"🏜️", points:[{name:"大峽谷日出",latlng:[36.06168,-112.10773]},{name:"天空步道",latlng:[36.01195,-113.81097]},{name:"Vegas 招牌",latlng:[36.08198,-115.17280]},{name:"直升機體驗",latlng:[36.07897,-115.17199]}], stay:{ latlng:[36.23059,-115.28785], note:"" } },
-  { date:"10/7", title:"Amargosa → 太浩湖", en:"Amargosa → Lake Tahoe", icon:"🌌", points:[{name:"Amargosa Valley",latlng:[36.64350,-116.39590]},{name:"Kiva Beach 星空",latlng:[38.93866,-120.04075]}], stay:null },
+  { date:"10/7", title:"Amargosa → 太浩湖", en:"Amargosa → Lake Tahoe", icon:"🌌", points:[{name:"Amargosa Valley",latlng:[36.64350,-116.39590]},{name:"Kiva Beach 星空",latlng:[38.93866,-120.04075]}], stay:{ latlng:[38.9056,-119.99818], note:"Airbnb · 太浩湖" } },
   { date:"10/8", title:"太浩湖 · Kiva Beach", en:"Lake Tahoe · Kiva Beach", icon:"🏔️", points:[{name:"Kiva Beach",latlng:[38.93866,-120.04075]},{name:"太浩湖周邊",latlng:[38.95705,-119.94311]}], stay:{ latlng:[37.78773,-122.41097], note:"" } },
   { date:"10/9", title:"舊金山一日", en:"San Francisco", icon:"🌉", points:[{name:"阿爾卡特拉斯島",latlng:[37.82654,-122.42249]},{name:"漁人碼頭",latlng:[37.80858,-122.41569]},{name:"Pier 39",latlng:[37.81080,-122.41126]},{name:"金門大橋",latlng:[37.80803,-122.47403]}], stay:{ latlng:[37.41461,-121.91392], note:"" } },
   { date:"10/10", title:"矽谷 · 史丹佛", en:"Silicon Valley · Stanford", icon:"💻", points:[{name:"Google 園區",latlng:[37.42178,-122.08088]},{name:"Apple Park",latlng:[37.33281,-122.00550]},{name:"史丹福大學",latlng:[37.42846,-122.16996]}], stay:{ latlng:[35.44058,-119.07584], note:"" } },
@@ -273,6 +278,9 @@ const days = [
   { date:"10/15", title:"鐵達尼特展", en:"Titanic Exhibition", icon:"🚢", points:[{name:"Esports Arena · 鐵達尼特展",latlng:[36.09556,-115.17553]}], stay:null }
 ];
 
+const stopMeta = [];
+days.forEach((d,di)=>{ d.points.forEach((p,pi)=>{ stopMeta.push({ day:di, point:pi, latlng:p.latlng, name:p.name }); }); });
+
 const UI = {
   zh: {
     eyebrow:"美西公路之旅 · ROAD TRIP", title:"美西公路之旅", subtitle:"12 天 · 從鳳凰城到拉斯維加斯",
@@ -281,7 +289,7 @@ const UI = {
     photoBadge:"📷 照片佔位", mapError:"⚠️ 地圖套件載入失敗。",
     diaryEyebrow:"每日札記", diaryTitle:"翻開每一天", diarySub:"點開每一天，看當天的行程",
     staysEyebrow:"住宿地圖", staysTitle:"每晚的落腳處", staysSub:"點圖釘，看看第幾晚與照片",
-    staysRemind:"（10/5、10/7 的住宿位置待補）",
+    staysRemind:"共 11 晚住宿，都標在圖上囉",
     scrapbookEyebrow:"照片剪貼簿", scrapbookTitle:"把風景貼在牆上", scrapbookSub:"一些捨不得刪掉的照片。",
     letterEyebrow:"寫給自己", letterTitle:"一封信，寄給未來的你", letterHint:"點一下信封，展開整封信", letterGreeting:"親愛的自己，",
     footerNote:"美西公路之旅 · 2026", footerMap:"地圖 © OpenStreetMap contributors", switchTo:"EN"
@@ -293,7 +301,7 @@ const UI = {
     photoBadge:"📷 Photo placeholder", mapError:"⚠️ Failed to load the map.",
     diaryEyebrow:"Daily Notes", diaryTitle:"Open Each Day", diarySub:"Tap each day to see its stops",
     staysEyebrow:"Stays", staysTitle:"Where We Stayed", staysSub:"Tap a pin to see the night & photos",
-    staysRemind:"(Stays on 10/5 and 10/7 to be added)",
+    staysRemind:"11 nights in total, all pinned on the map",
     scrapbookEyebrow:"Photo Scrapbook", scrapbookTitle:"Pinning the Scenery", scrapbookSub:"Photos too good to delete.",
     letterEyebrow:"A Letter to Myself", letterTitle:"A letter to the future you", letterHint:"Tap the envelope to unfold", letterGreeting:"Dear me,",
     footerNote:"West Coast Road Trip · 2026", footerMap:"Map © OpenStreetMap contributors", switchTo:"中文"
@@ -345,16 +353,25 @@ function initGalleries(){
   });
 }
 
-function dayCardHTML(d,i){
-  const pts=d.points.map(p=>`<li>${p.name}</li>`).join('') || '<li>—</li>';
-  const stay=d.stay&&d.stay.latlng?`🏠 住宿`+(d.stay.note?` · ${d.stay.note}`:''):(d.stay?'🏠 住宿（待補）':'');
-  return `<article class="day-card" id="card-${i}"><div class="card">${dayPlaceholder(d)}<div class="card-body"><div class="card-head"><h2 class="day-title">${dayName(d)}</h2><span class="day-date">${d.date}</span></div><ul class="pts">${pts}</ul>${stay?`<div class="stay-line">${stay}</div>`:''}</div></div></article>`;
+function pointMedia(p, color){
+  if(p.photos && p.photos.length) return galleryHTML(p.photos, p.name);
+  return `<div class="photo" style="background:linear-gradient(135deg, ${color}, #1a2038)"><span class="photo-icon">📍</span><span class="photo-badge">${t('photoBadge')}</span></div>`;
+}
+function pointCardHTML(d, di, p, idx){
+  return `<article class="day-card" data-i="${idx}"><div class="card">${pointMedia(p, PALETTE[di%12])}<div class="card-body"><div class="card-head"><h2 class="day-title">${p.name}</h2><span class="day-date">Day ${di+1} · ${d.date}</span></div></div></div></article>`;
+}
+function dayHeadHTML(d, di){
+  return `<div class="day-head"><span class="dh-no">Day ${di+1}</span><span class="dh-date">${d.date}</span><span class="dh-title">${dayName(d)}</span></div>`;
 }
 function coverHTML(d,i){
   return `<div class="day-cover" data-i="${i}"><div class="cov-ph" style="background:linear-gradient(150deg, ${PALETTE[i%12]}, #1a2038)"><span class="cov-icon">${d.icon}</span></div><div class="cov-meta"><span class="cov-no">DAY ${i+1} · ${d.date}</span><span class="cov-title">${dayName(d)}</span></div></div>`;
 }
 
-function buildStory(){ document.getElementById('story').innerHTML=days.map(dayCardHTML).join(''); }
+function buildStory(){
+  let html='', idx=0;
+  days.forEach((d,di)=>{ html += dayHeadHTML(d,di); d.points.forEach((p)=>{ html += pointCardHTML(d,di,p,idx); idx++; }); });
+  document.getElementById('story').innerHTML = html;
+}
 function buildDiary(){
   document.getElementById('ui-diary-eyebrow').textContent=t('diaryEyebrow');
   document.getElementById('ui-diary-title').textContent=t('diaryTitle');
@@ -366,8 +383,8 @@ function openDiary(i){
   const d=days[i];
   document.getElementById('dd-date').textContent=`Day ${i+1} · ${d.date}`;
   document.getElementById('dd-title').textContent=dayName(d);
-  document.getElementById('dd-media').innerHTML=dayPlaceholder(d);
-  document.getElementById('dd-timeline').innerHTML=d.points.map(p=>`<div class="tl-item"><div class="tl-name">${p.name}</div></div>`).join('') || '<div class="tl-item"><div class="tl-name">—</div></div>';
+  document.getElementById('dd-media').innerHTML='';
+  document.getElementById('dd-timeline').innerHTML=d.points.map(p=>`<div class="tl-item"><div class="tl-name">${p.name}</div><div class="tl-media">${pointMedia(p, PALETTE[i%12])}</div></div>`).join('') || '<div class="tl-item"><div class="tl-name">—</div></div>';
   document.getElementById('dd-stay').textContent=d.stay && d.stay.latlng ? `🏠 住宿${d.stay.note?'：'+d.stay.note:''}` : (d.stay? '🏠 住宿（位置待補）' : '');
   document.getElementById('day-detail').classList.add('open');
   initGalleries();
@@ -424,7 +441,7 @@ document.getElementById('lang-btn').addEventListener('click',()=>{ lang=lang==='
 /* ---------- 地圖 ---------- */
 const isTouch=window.matchMedia('(pointer:coarse)').matches;
 const chip=document.getElementById('map-chip');
-let map=null, overviewPath=null, dayGroups=[], dayMarkers=[], activeIndex=-1, ticking=false;
+let map=null, overviewPath=null, dayGroups=[], dayMarkers=[], pointMarkers=[], activeIndex=-1, ticking=false;
 
 function dayFirstLoc(d){ if(d.points.length) return d.points[0].latlng; if(d.stay&&d.stay.latlng) return d.stay.latlng; return null; }
 function dayLastLoc(d){ if(d.stay&&d.stay.latlng) return d.stay.latlng; if(d.points.length) return d.points[d.points.length-1].latlng; return null; }
@@ -445,15 +462,23 @@ function showOverview(){
   const firsts=days.map(dayFirstLoc).filter(Boolean);
   if(firsts.length) map.fitBounds(L.latLngBounds(firsts),{ padding:[50,50] });
 }
-function showDay(i){
+function showDayLayers(i){
   if(overviewPath) map.removeLayer(overviewPath);
   dayMarkers.forEach((m,k)=>{ if(m){ if(k===i) m.addTo(map); else map.removeLayer(m); } });
   dayGroups.forEach((g,k)=>{ if(k===i) g.addTo(map); else map.removeLayer(g); });
-  const b=dayBounds(days[i]);
-  if(b) map.flyToBounds(b,{ padding:[70,70], maxZoom:12, duration:1.2 });
-  const d=days[i]; if(chip) chip.innerHTML=`<b>${t('chipPrefix')}${i+1}</b>${dayName(d)} · ${d.date}`;
 }
-function setActive(i){ if(i===activeIndex)return; activeIndex=i; if(i<0) showOverview(); else showDay(i); }
+function setActive(i){
+  if(i===activeIndex) return;
+  activeIndex=i;
+  document.querySelectorAll('.day-card').forEach((c,k)=>c.classList.toggle('active', k===i));
+  if(i<0){ showOverview(); return; }
+  const meta=stopMeta[i];
+  showDayLayers(meta.day);
+  pointMarkers.forEach((m,k)=>{ if(m){ if(k===i){ m.setRadius(8); m.setStyle({ weight:3, color:'#000' }); } else { m.setRadius(5); m.setStyle({ weight:1.5, color:'#fff' }); } } });
+  if(map && meta.latlng) map.flyTo(meta.latlng, 13, { duration:0.8 });
+  const d=days[meta.day];
+  if(chip) chip.innerHTML=`<b>${t('chipPrefix')}${meta.day+1}</b>${meta.name} · ${d.date}`;
+}
 function computeActive(){
   ticking=false; const lineY=window.innerHeight*(isTouch?0.35:0.55);
   const cards=[...document.querySelectorAll('.day-card')];
@@ -480,7 +505,7 @@ function initTripMap(){
     const latlngs = d.points.map(p=>p.latlng);
     if(d.stay && d.stay.latlng) latlngs.push(d.stay.latlng);
     if(latlngs.length>1) L.polyline(latlngs, { color, weight:4, opacity:.95 }).addTo(g);
-    d.points.forEach(p=>{ L.circleMarker(p.latlng,{ radius:5, weight:1.5, color:'#fff', fillColor:color, fillOpacity:1 }).addTo(g).bindTooltip(`${d.date} · ${p.name}`,{direction:'top'}); });
+    d.points.forEach(p=>{ const cm=L.circleMarker(p.latlng,{ radius:5, weight:1.5, color:'#fff', fillColor:color, fillOpacity:1 }).addTo(g).bindTooltip(`${d.date} · ${p.name}`,{direction:'top'}); pointMarkers.push(cm); });
     if(d.stay && d.stay.latlng) L.circleMarker(d.stay.latlng,{ radius:6, weight:1.5, color:'#fff', fillColor:'#16a085', fillOpacity:1 }).addTo(g).bindTooltip('🏠 住宿',{direction:'top'});
     return g;
   });
