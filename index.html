@@ -119,10 +119,10 @@
   .stays-remind{ margin-top:12px; text-align:center; color:var(--muted); font-size:.85rem; }
 
   .scrapbook{ max-width:1180px; margin:0 auto; padding:30px 28px 40px; }
-  .scrapbook-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px,1fr)); gap:18px; margin-top:16px; }
+  .scrapbook-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px,1fr)); gap:14px; margin-top:16px; }
   .polaroid{ --rot:0deg; --dy:0px; padding:8px 8px 12px; background:#f6f1e6; border-radius:4px; box-shadow:0 10px 26px rgba(0,0,0,.4); opacity:0; transform:rotate(var(--rot)) translateY(18px); transition:opacity .7s ease, transform .6s ease; }
   .polaroid.in-view{ opacity:1; transform:rotate(var(--rot)) translateY(var(--dy)); }
-  .pp-photo,.gallery--pp{ height:112px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:34px; }
+  .pp-photo,.gallery--pp{ height:104px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:30px; }
   .pp-cap{ margin-top:8px; text-align:center; font-size:.82rem; color:#5a5040; }
 
   .lightbox{ position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.86); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; }
@@ -163,6 +163,9 @@
     header{ padding:42px 20px 20px; }
     .day-cover{ height:150px; }
     .stays-map{ height:320px; }
+    .scrapbook-grid{ grid-template-columns:repeat(auto-fill, minmax(82px,1fr)); gap:10px; }
+    .pp-photo,.gallery--pp{ height:82px; font-size:26px; }
+    .pp-cap{ font-size:.74rem; margin-top:6px; }
   }
 </style>
 </head>
@@ -421,22 +424,41 @@ document.getElementById('lang-btn').addEventListener('click',()=>{ lang=lang==='
 /* ---------- 地圖 ---------- */
 const isTouch=window.matchMedia('(pointer:coarse)').matches;
 const chip=document.getElementById('map-chip');
-let map=null, dayRoutes=[], dayMarkers=[], activeIndex=-1, ticking=false;
+let map=null, overviewPath=null, dayGroups=[], dayMarkers=[], activeIndex=-1, ticking=false;
 
 function dayFirstLoc(d){ if(d.points.length) return d.points[0].latlng; if(d.stay&&d.stay.latlng) return d.stay.latlng; return null; }
 function dayLastLoc(d){ if(d.stay&&d.stay.latlng) return d.stay.latlng; if(d.points.length) return d.points[d.points.length-1].latlng; return null; }
 
 function showMapError(){ const el=document.getElementById('map'); if(el) el.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#8b94ad;">${t('mapError')}</div>`; }
 
-function highlightDay(i){
-  dayRoutes.forEach((r,k)=>{ if(r) r.setStyle({ weight:k===i?5:2.5, opacity:k===i?1:.5 }); });
-  dayMarkers.forEach((m,k)=>m && m.getElement() && m.getElement().classList.toggle('is-active', k===i));
+function dayBounds(d){
+  const ll=[...d.points.map(p=>p.latlng)];
+  if(d.stay&&d.stay.latlng) ll.push(d.stay.latlng);
+  if(ll.length===1) return L.latLngBounds(ll[0],ll[0]);
+  if(ll.length) return L.latLngBounds(ll);
+  return null;
+}
+function showOverview(){
+  if(overviewPath) overviewPath.addTo(map);
+  dayMarkers.forEach(m=>m&&m.addTo(map));
+  dayGroups.forEach(g=>map.removeLayer(g));
+  const firsts=days.map(dayFirstLoc).filter(Boolean);
+  if(firsts.length) map.fitBounds(L.latLngBounds(firsts),{ padding:[50,50] });
+}
+function showDay(i){
+  if(overviewPath) map.removeLayer(overviewPath);
+  dayMarkers.forEach((m,k)=>{ if(m){ if(k===i) m.addTo(map); else map.removeLayer(m); } });
+  dayGroups.forEach((g,k)=>{ if(k===i) g.addTo(map); else map.removeLayer(g); });
+  const b=dayBounds(days[i]);
+  if(b) map.flyToBounds(b,{ padding:[70,70], maxZoom:12, duration:1.2 });
   const d=days[i]; if(chip) chip.innerHTML=`<b>${t('chipPrefix')}${i+1}</b>${dayName(d)} · ${d.date}`;
 }
-function setActive(i){ if(i===activeIndex)return; activeIndex=i; highlightDay(i); }
+function setActive(i){ if(i===activeIndex)return; activeIndex=i; if(i<0) showOverview(); else showDay(i); }
 function computeActive(){
   ticking=false; const lineY=window.innerHeight*(isTouch?0.35:0.55);
-  const cards=[...document.querySelectorAll('.day-card')]; let idx=0;
+  const cards=[...document.querySelectorAll('.day-card')];
+  if(cards.length && cards[0].getBoundingClientRect().top > lineY){ setActive(-1); return; }
+  let idx=0;
   cards.forEach((c,i)=>{ if(c.getBoundingClientRect().top<=lineY) idx=i; });
   setActive(idx);
 }
@@ -450,19 +472,29 @@ function initTripMap(){
   osm.on('tileerror',()=>{ if(!map.__fallback){ map.__fallback=true; osm.remove(); esri.addTo(map); } });
   osm.addTo(map);
 
-  const allLatlngs=[];
-  days.forEach((d,di)=>{
-    const color=PALETTE[di%PALETTE.length];
-    const latlngs=d.points.map(p=>p.latlng);
-    if(d.stay&&d.stay.latlng) latlngs.push(d.stay.latlng);
-    if(latlngs.length) allLatlngs.push(...latlngs);
-    if(latlngs.length>1){ const r=L.polyline(latlngs,{ color, weight:3, opacity:.85 }).addTo(map); dayRoutes.push(r); } else { dayRoutes.push(null); }
-    d.points.forEach(p=>{ L.circleMarker(p.latlng,{ radius:5, weight:1.5, color:'#fff', fillColor:color, fillOpacity:1 }).addTo(map).bindTooltip(`${d.date} · ${p.name}`,{direction:'top'}); });
-    const first=latlngs[0]; if(first){ const icon=L.divIcon({ className:'stop-marker', html:`<span>${di+1}</span>`, iconSize:[34,34], iconAnchor:[17,17] }); const m=L.marker(first,{icon}).addTo(map); m.on('click',()=>document.getElementById('card-'+di).scrollIntoView({behavior:'smooth',block:'center'})); dayMarkers.push(m); } else dayMarkers.push(null);
-  });
-  for(let i=0;i<days.length-1;i++){ const a=dayLastLoc(days[i]), b=dayFirstLoc(days[i+1]); if(a&&b) L.polyline([a,b],{ color:'#94a3b8', weight:1.5, dashArray:'5 7', opacity:.7 }).addTo(map); }
+  overviewPath = L.polyline(days.map(dayFirstLoc).filter(Boolean), { color:'#94a3b8', weight:2.5, opacity:.5, dashArray:'6 9' });
 
-  if(allLatlngs.length) map.fitBounds(L.latLngBounds(allLatlngs),{ padding:[40,40] });
+  dayGroups = days.map((d,di)=>{
+    const color = PALETTE[di%PALETTE.length];
+    const g = L.layerGroup();
+    const latlngs = d.points.map(p=>p.latlng);
+    if(d.stay && d.stay.latlng) latlngs.push(d.stay.latlng);
+    if(latlngs.length>1) L.polyline(latlngs, { color, weight:4, opacity:.95 }).addTo(g);
+    d.points.forEach(p=>{ L.circleMarker(p.latlng,{ radius:5, weight:1.5, color:'#fff', fillColor:color, fillOpacity:1 }).addTo(g).bindTooltip(`${d.date} · ${p.name}`,{direction:'top'}); });
+    if(d.stay && d.stay.latlng) L.circleMarker(d.stay.latlng,{ radius:6, weight:1.5, color:'#fff', fillColor:'#16a085', fillOpacity:1 }).addTo(g).bindTooltip('🏠 住宿',{direction:'top'});
+    return g;
+  });
+
+  dayMarkers = days.map((d,di)=>{
+    const first = dayFirstLoc(d);
+    if(!first) return null;
+    const icon = L.divIcon({ className:'stop-marker', html:`<span>${di+1}</span>`, iconSize:[34,34], iconAnchor:[17,17] });
+    const m = L.marker(first, { icon });
+    m.on('click', ()=>document.getElementById('card-'+di).scrollIntoView({ behavior:'smooth', block:'center' }));
+    return m;
+  });
+
+  showOverview();
 
   window.addEventListener('scroll',()=>{ if(!ticking){ requestAnimationFrame(computeActive); ticking=true; } },{ passive:true });
   setTimeout(()=>{ if(map)map.invalidateSize(); },400);
