@@ -14,208 +14,155 @@
 }
 </style>
 
-<!-- Leaflet 地圖（本機檔案優先） -->
 <link rel="stylesheet" href="leaflet.css" />
 <script src="leaflet.js"></script>
 
 <style>
   :root{
-    --bg:#0a0d18;
-    --card:rgba(23,28,47,.92);
-    --card-border:rgba(255,255,255,.07);
-    --text:#e8ecf7;
-    --muted:#8b94ad;
-    --gold:#f5b942;
-    --teal:#35d0ba;
-    --track:#33405c;
+    --bg:#0a0d18; --card:rgba(23,28,47,.92); --card-border:rgba(255,255,255,.07);
+    --text:#e8ecf7; --muted:#8b94ad; --gold:#f5b942; --teal:#35d0ba; --track:#33405c;
     --shadow:0 18px 50px rgba(0,0,0,.45);
     --f:"JF Open Huninn","PingFang TC","Noto Sans TC",sans-serif;
   }
-
   *{ box-sizing:border-box; margin:0; padding:0; }
   html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
-  body{
-    background:
-      radial-gradient(1200px 500px at 85% -10%, rgba(53,208,186,.10), transparent 60%),
-      radial-gradient(1000px 600px at -10% 10%, rgba(245,185,66,.08), transparent 55%),
-      var(--bg);
-    color:var(--text);
-    font-family:var(--f);
-    -webkit-font-smoothing:antialiased;
-    line-height:1.8;
-  }
+  body{ background:radial-gradient(1200px 500px at 85% -10%, rgba(53,208,186,.10), transparent 60%), radial-gradient(1000px 600px at -10% 10%, rgba(245,185,66,.08), transparent 55%), var(--bg); color:var(--text); font-family:var(--f); -webkit-font-smoothing:antialiased; line-height:1.8; }
 
-  /* ===== 頂部 ===== */
   header{ max-width:1180px; margin:0 auto; padding:52px 28px 28px; }
   .bar{ display:flex; align-items:center; justify-content:space-between; gap:14px; }
   .eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:.82rem; letter-spacing:.2em; text-transform:uppercase; color:var(--teal); }
   .eyebrow::before{ content:""; width:26px; height:1px; background:var(--teal); }
-  .lang-btn{
-    display:inline-flex; align-items:center; gap:6px;
-    padding:8px 16px; border-radius:999px; cursor:pointer;
-    background:rgba(255,255,255,.04); border:1px solid var(--card-border);
-    color:var(--text); font-size:.9rem; font-family:var(--f);
-    white-space:nowrap; flex:0 0 auto;
-    transition:border-color .25s ease, background .25s ease;
-  }
+  .lang-btn{ display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; cursor:pointer; background:rgba(255,255,255,.04); border:1px solid var(--card-border); color:var(--text); font-size:.9rem; font-family:var(--f); white-space:nowrap; flex:0 0 auto; transition:border-color .25s ease, background .25s ease; }
   .lang-btn:hover{ border-color:rgba(53,208,186,.5); background:rgba(53,208,186,.08); }
-  h1{
-    font-family:var(--f); font-size:clamp(2.1rem, 5.5vw, 3.5rem);
-    margin:16px 0 4px; letter-spacing:.04em; font-weight:400;
-    background:linear-gradient(100deg,#fff 10%, var(--gold) 60%, var(--teal) 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  .subtitle{ font-family:var(--f); font-size:1.12rem; letter-spacing:.06em; color:var(--muted); }
-  .subtitle i{ font-style:normal; }
-  .stats{ display:grid; grid-template-columns:repeat(4, auto); gap:36px; margin-top:30px; justify-content:start; }
+  h1{ font-family:var(--f); font-size:clamp(2.1rem, 5.5vw, 3.5rem); margin:16px 0 4px; letter-spacing:.04em; background:linear-gradient(100deg,#fff 10%, var(--gold) 60%, var(--teal) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .subtitle{ font-family:var(--f); font-size:1.1rem; letter-spacing:.05em; color:var(--muted); }
+  .stats{ display:grid; grid-template-columns:repeat(4, auto); gap:36px; margin-top:28px; justify-content:start; }
   .stat{ display:flex; flex-direction:column; gap:4px; }
-  .stat b{ font-family:var(--f); font-size:2.4rem; color:var(--gold); line-height:1;font-weight:400; }
-  .stat span{ color:var(--muted); font-size:.82rem; letter-spacing:.03em; }
+  .stat b{ font-family:var(--f); font-size:2.4rem; color:var(--gold); line-height:1; }
+  .stat span{ color:var(--muted); font-size:.82rem; }
 
-  /* ===== 導讀（地圖只黏在此區） ===== */
   .layout{ display:grid; grid-template-columns:1.02fr 1fr; max-width:1180px; margin:0 auto; }
   .layout > .story{ grid-column:1; grid-row:1; }
   .layout > .map-wrap{ grid-column:2; grid-row:1; }
-  .story{ padding:10px clamp(18px, 4vw, 52px) 60px; position:relative; }
+  .story{ padding:10px clamp(18px,4vw,52px) 60px; position:relative; }
   .story::before{ content:""; position:absolute; left:clamp(18px,3.4vw,40px); top:0; bottom:0; width:1px; background:linear-gradient(to bottom, transparent, var(--track) 6%, var(--track) 92%, transparent); }
-  .stop-card{ position:relative; padding:0 0 56px clamp(58px, 8vw, 92px); opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
-  .stop-card.in-view{ opacity:1; transform:none; }
-  .stop-card::before{ content:""; position:absolute; left:clamp(18px,3.4vw,40px); top:6px; width:13px; height:13px; border-radius:50%; background:var(--bg); border:3px solid var(--teal); transform:translateX(-6px); transition:box-shadow .4s ease, background .4s ease; }
-  .stop-card.active::before{ background:var(--gold); border-color:var(--gold); box-shadow:0 0 0 6px rgba(245,185,66,.15); }
+
+  .day-card{ position:relative; padding:0 0 44px clamp(58px,8vw,92px); opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .day-card.in-view{ opacity:1; transform:none; }
+  .day-card::before{ content:""; position:absolute; left:clamp(18px,3.4vw,40px); top:6px; width:13px; height:13px; border-radius:50%; background:var(--bg); border:3px solid var(--teal); transform:translateX(-6px); transition:box-shadow .4s ease, background .4s ease; }
+  .day-card.active::before{ background:var(--gold); border-color:var(--gold); box-shadow:0 0 0 6px rgba(245,185,66,.15); }
   .card{ background:var(--card); border:1px solid var(--card-border); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); transition:transform .35s ease, border-color .35s ease; }
-  .stop-card.active .card{ border-color:rgba(245,185,66,.35); transform:translateY(-4px); }
-  .photo{ position:relative; height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; }
-  .photo-icon{ font-size:56px; opacity:.95; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
-  .photo-label{ font-family:var(--f); font-size:1.3rem; letter-spacing:.04em; color:rgba(255,255,255,.92); text-shadow:0 2px 8px rgba(0,0,0,.4); }
+  .day-card.active .card{ border-color:rgba(245,185,66,.35); transform:translateY(-4px); }
+
+  .photo{ position:relative; height:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; }
+  .photo-icon{ font-size:50px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
   .photo-badge{ position:absolute; top:12px; right:12px; font-size:.68rem; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.45); color:#fff; letter-spacing:.06em; backdrop-filter:blur(4px); }
+  .card-body{ padding:20px 22px 22px; }
+  .card-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  .day-title{ font-family:var(--f); font-size:1.3rem; }
+  .day-date{ color:var(--teal); font-size:.9rem; white-space:nowrap; }
+  .pts{ list-style:none; margin-top:10px; }
+  .pts li{ display:flex; gap:8px; font-size:.95rem; color:#c9cede; padding:2px 0; }
+  .pts li::before{ content:"·"; color:var(--gold); }
+  .stay-line{ margin-top:10px; font-size:.88rem; color:var(--muted); }
 
   .gallery{ position:relative; height:230px; overflow:hidden; background:#000; touch-action:pan-y; }
   .gallery-track{ display:flex; height:100%; transition:transform .45s cubic-bezier(.4,0,.2,1); }
   .gallery-track img, .gallery-track video{ flex:0 0 100%; width:100%; height:100%; object-fit:cover; }
   .gallery-track img{ -webkit-user-drag:none; user-select:none; pointer-events:none; }
-  .gallery-btn{ position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; border:1px solid rgba(255,255,255,.3); font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:.9; transition:opacity .25s ease, background .25s ease; padding:0 0 2px; }
-  .gallery-btn:hover{ background:rgba(0,0,0,.75); opacity:1; }
+  .gallery-btn{ position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; border:1px solid rgba(255,255,255,.3); font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:.9; padding:0 0 2px; }
   .gallery-btn.prev{ left:10px; } .gallery-btn.next{ right:10px; }
-  .gallery-count{ position:absolute; top:12px; left:12px; font-size:.72rem; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.45); color:#fff; letter-spacing:.05em; backdrop-filter:blur(4px); }
+  .gallery-count{ position:absolute; top:12px; left:12px; font-size:.72rem; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.45); color:#fff; backdrop-filter:blur(4px); }
   .dots{ position:absolute; bottom:12px; left:0; right:0; display:flex; justify-content:center; gap:6px; }
-  .dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.4); cursor:pointer; transition:background .25s ease, transform .25s ease; }
-  .dot.active{ background:#fff; transform:scale(1.25); }
-  .card-body{ padding:22px 24px 24px; }
-  .card-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-  .stop-title{ font-family:var(--f); font-size:1.4rem; font-weight:400; }
-  .stop-en{ font-family:var(--f); color:var(--muted); font-size:.95rem; margin-left:6px; }
-  .stop-day{ color:var(--teal); font-size:.88rem; letter-spacing:.08em; white-space:nowrap; }
-  .stop-desc{ margin-top:12px; color:#c9cede; font-size:1rem; }
+  .dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.4); cursor:pointer; }
+  .dot.active{ background:#fff; }
 
   .map-wrap{ position:relative; min-height:100vh; }
   #map{ position:sticky; top:0; height:100vh; width:100%; background:#0a0d18; }
-  .map-chip{ position:absolute; top:22px; left:50%; transform:translateX(-50%); z-index:600; pointer-events:none; background:rgba(10,13,24,.82); backdrop-filter:blur(8px); border:1px solid var(--card-border); border-radius:999px; padding:9px 18px; font-size:.86rem; color:var(--text); box-shadow:0 10px 30px rgba(0,0,0,.4); white-space:nowrap; max-width:88vw; overflow:hidden; text-overflow:ellipsis; }
+  .map-chip{ position:absolute; top:22px; left:50%; transform:translateX(-50%); z-index:600; pointer-events:none; background:rgba(10,13,24,.85); border:1px solid var(--card-border); border-radius:999px; padding:9px 18px; font-size:.86rem; color:var(--text); white-space:nowrap; max-width:88vw; overflow:hidden; text-overflow:ellipsis; }
   .map-chip b{ color:var(--gold); margin-right:6px; }
-  .stop-marker{ width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, #f7c95d, #f09d2e); color:#16130a; font-weight:700; font-size:15px; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 6px 18px rgba(0,0,0,.5); transition:transform .25s ease, box-shadow .25s ease; }
-  .stop-marker.is-active{ transform:scale(1.28); box-shadow:0 0 0 6px rgba(245,185,66,.18), 0 8px 24px rgba(0,0,0,.6); }
-  .traveled-line{ filter:drop-shadow(0 0 6px rgba(229,62,62,.5)); }
+  .stop-marker{ width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#f7c95d,#f09d2e); color:#16130a; font-weight:700; font-size:14px; border-radius:50%; border:2px solid rgba(255,255,255,.9); box-shadow:0 6px 18px rgba(0,0,0,.5); transition:transform .25s, box-shadow .25s; }
+  .stop-marker.is-active{ transform:scale(1.25); box-shadow:0 0 0 6px rgba(245,185,66,.18); }
 
-  /* ===== 區塊標題 ===== */
   .sec{ max-width:960px; margin:0 auto; padding:30px 28px 40px; }
   .sec-head{ text-align:center; padding:64px 0 26px; border-top:1px solid var(--card-border); }
   .sec-head .eyebrow{ justify-content:center; }
-  .sec-head h2{ font-family:var(--f); font-weight:400; font-size:clamp(1.8rem, 4.5vw, 2.4rem); margin:14px 0 6px; background:linear-gradient(100deg,#fff 15%, var(--gold) 70%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .sec-sub{ color:var(--muted); font-size:.92rem; letter-spacing:.04em; }
+  .sec-head h2{ font-family:var(--f); font-size:clamp(1.8rem,4.5vw,2.4rem); margin:14px 0 6px; background:linear-gradient(100deg,#fff 15%, var(--gold) 70%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sec-sub{ color:var(--muted); font-size:.92rem; }
 
-  /* ===== 每日札記（兩欄式） ===== */
-  .diary-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
-  .day-cover{ position:relative; height:200px; border-radius:14px; overflow:hidden; cursor:pointer; border:1px solid var(--card-border); box-shadow:var(--shadow); background:#000; }
-  .day-cover img, .day-cover video{ width:100%; height:100%; object-fit:cover; display:block; }
-  .cov-ph{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-  .cov-icon{ font-size:52px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
-  .cov-meta{ position:absolute; left:0; right:0; bottom:0; padding:36px 14px 12px; background:linear-gradient(to top, rgba(0,0,0,.75), transparent); display:flex; flex-direction:column; gap:2px; text-align:left; }
-  .cov-no{ color:var(--gold); font-size:1rem; letter-spacing:.16em; }
-  .cov-title{ color:#fff; font-size:1.15rem; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .diary-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .day-cover{ position:relative; height:180px; border-radius:14px; overflow:hidden; cursor:pointer; border:1px solid var(--card-border); box-shadow:var(--shadow); background:#000; }
+  .day-cover .cov-ph{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+  .cov-icon{ font-size:46px; }
+  .cov-meta{ position:absolute; left:0; right:0; bottom:0; padding:34px 14px 12px; background:linear-gradient(to top, rgba(0,0,0,.78), transparent); display:flex; flex-direction:column; gap:2px; text-align:left; }
+  .cov-no{ color:var(--gold); font-size:1rem; }
+  .cov-title{ color:#fff; font-size:1.1rem; }
 
   .day-detail{ position:fixed; inset:0; z-index:9400; background:rgba(8,10,18,.96); display:none; overflow:auto; padding:18px; }
   .day-detail.open{ display:block; }
-  .dd-inner{ max-width:640px; margin:30px auto; background:var(--card); border:1px solid var(--card-border); border-radius:18px; padding:26px 24px; position:relative; box-shadow:var(--shadow); }
-  .dd-close{ position:absolute; top:14px; right:14px; z-index:2; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-  .dd-day{ color:var(--teal); font-size:.88rem; letter-spacing:.08em; }
-  .dd-title{ font-family:var(--f); font-weight:400; font-size:1.6rem; margin:8px 0 16px; }
-  .dd-media .photo, .dd-media .gallery{ height:240px; border-radius:10px; }
-  .dd-desc{ margin-top:16px; color:#c9cede; font-size:1rem; }
+  .dd-inner{ max-width:640px; margin:30px auto; background:var(--card); border:1px solid var(--card-border); border-radius:18px; padding:26px 24px; position:relative; }
+  .dd-close{ position:absolute; top:14px; right:14px; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .dd-date{ color:var(--teal); font-size:.88rem; }
+  .dd-title{ font-size:1.6rem; margin:6px 0 14px; }
+  .dd-media .photo, .dd-media .gallery{ height:220px; border-radius:10px; }
+  .tl{ margin-top:16px; border-left:2px solid var(--card-border); padding-left:18px; }
+  .tl-item{ position:relative; padding:0 0 14px 4px; }
+  .tl-item::before{ content:""; position:absolute; left:-24px; top:6px; width:11px; height:11px; border-radius:50%; background:var(--gold); }
+  .tl-name{ font-size:1rem; color:var(--text); }
+  .tl-note{ font-size:.85rem; color:var(--muted); }
+  .dd-stay{ margin-top:14px; font-size:.9rem; color:var(--teal); }
 
-  /* ===== 照片剪貼簿（很多小張、散落） ===== */
+  .stays-map{ height:420px; border-radius:14px; border:1px solid var(--card-border); box-shadow:var(--shadow); }
+  .stay-marker{ width:64px; height:44px; display:flex; flex-direction:column; align-items:center; }
+  .sm-ico{ font-size:26px; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  .sm-day{ margin-top:-2px; background:rgba(10,13,24,.9); color:#fff; border-radius:999px; padding:1px 8px; font-size:.72rem; border:1px solid rgba(255,255,255,.2); }
+  .stays-remind{ margin-top:12px; text-align:center; color:var(--muted); font-size:.85rem; }
+
   .scrapbook{ max-width:1180px; margin:0 auto; padding:30px 28px 40px; }
-  .scrapbook-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:18px; margin-top:16px; }
-  .polaroid{
-    --rot:0deg; --dy:0px;
-    padding:8px 8px 12px; background:#f6f1e6; border-radius:4px;
-    box-shadow:0 10px 26px rgba(0,0,0,.4);
-    opacity:0; transform:rotate(var(--rot)) translateY(18px); transition:opacity .7s ease, transform .6s ease;
-  }
+  .scrapbook-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px,1fr)); gap:18px; margin-top:16px; }
+  .polaroid{ --rot:0deg; --dy:0px; padding:8px 8px 12px; background:#f6f1e6; border-radius:4px; box-shadow:0 10px 26px rgba(0,0,0,.4); opacity:0; transform:rotate(var(--rot)) translateY(18px); transition:opacity .7s ease, transform .6s ease; }
   .polaroid.in-view{ opacity:1; transform:rotate(var(--rot)) translateY(var(--dy)); }
-  .polaroid:hover{ transform:rotate(0deg) translateY(0) scale(1.06); z-index:3; }
-  .pp-photo, .gallery--pp{ height:112px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:34px; }
-  .pp-cap{ margin-top:8px; text-align:center; font-family:var(--f); font-size:.82rem; color:#5a5040; }
+  .pp-photo,.gallery--pp{ height:112px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:34px; }
+  .pp-cap{ margin-top:8px; text-align:center; font-size:.82rem; color:#5a5040; }
 
-  /* ===== 燈箱 ===== */
   .lightbox{ position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.86); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; }
   .lightbox.open{ display:flex; }
   .lb-stage{ max-width:86vw; display:flex; flex-direction:column; align-items:center; }
-  .lb-stage img, .lb-stage video{ max-width:86vw; max-height:78vh; object-fit:contain; border-radius:8px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
-  .lb-ph{ width:min(560px,82vw); height:min(520px,70vh); border-radius:10px; display:flex; align-items:center; justify-content:center; }
-  .lb-caption{ margin-top:14px; color:#e8ecf7; font-family:var(--f); font-size:1.05rem; }
-  .lb-close, .lb-prev, .lb-next{ position:absolute; z-index:1; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); color:#fff; font-size:22px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-  .lb-close{ top:22px; right:22px; }
-  .lb-prev{ left:16px; top:50%; transform:translateY(-50%); }
-  .lb-next{ right:16px; top:50%; transform:translateY(-50%); }
-  .polaroid .pp-photo, .polaroid .gallery-track{ cursor:zoom-in; }
+  .lb-stage img,.lb-stage video{ max-width:86vw; max-height:78vh; object-fit:contain; border-radius:8px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .lb-ph{ width:min(500px,82vw); height:min(460px,70vh); border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  .lb-caption{ margin-top:14px; color:#e8ecf7; font-size:1.05rem; }
+  .lb-close,.lb-prev,.lb-next{ position:absolute; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .lb-close{ top:22px; right:22px; } .lb-prev{ left:16px; top:50%; transform:translateY(-50%); } .lb-next{ right:16px; top:50%; transform:translateY(-50%); }
+  .polaroid .pp-photo,.polaroid .gallery-track{ cursor:zoom-in; }
 
-  /* ===== 信封 ===== */
   .envelope-section{ max-width:1180px; margin:0 auto; padding:60px 28px 110px; text-align:center; border-top:1px solid var(--card-border); }
   .envelope-head .eyebrow{ justify-content:center; }
-  .envelope-head h2{ font-family:var(--f); font-weight:400; font-size:clamp(1.8rem, 4.5vw, 2.4rem); margin:14px 0 8px; background:linear-gradient(100deg,#fff 15%, var(--teal) 75%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .envelope-hint{ color:var(--muted); margin-top:14px; font-size:.95rem; }
-  .envelope{ position:relative; width:min(300px, 78vw); height:200px; margin:44px auto 0; cursor:pointer; perspective:1200px; -webkit-tap-highlight-color:transparent; }
-  .env-body{ position:absolute; inset:0; z-index:1; overflow:hidden; background:linear-gradient(155deg, #2b3350, #1a2038); border:1px solid rgba(255,255,255,.08); border-radius:12px; box-shadow:0 24px 50px rgba(0,0,0,.5); }
-  .env-flap{ position:absolute; top:0; left:0; right:0; height:56%; z-index:3; background:linear-gradient(155deg, #39425f, #252c48); clip-path:polygon(0 0, 50% 100%, 100% 0); transform-origin:top; transition:transform .5s ease; border-radius:12px 12px 0 0; }
+  .envelope-head h2{ font-size:clamp(1.8rem,4.5vw,2.4rem); margin:14px 0 8px; background:linear-gradient(100deg,#fff 15%, var(--teal) 75%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .envelope-hint{ color:var(--muted); margin-top:14px; }
+  .envelope{ position:relative; width:min(300px,78vw); height:200px; margin:44px auto 0; cursor:pointer; perspective:1200px; }
+  .env-body{ position:absolute; inset:0; z-index:1; background:linear-gradient(155deg,#2b3350,#1a2038); border:1px solid rgba(255,255,255,.08); border-radius:12px; }
+  .env-flap{ position:absolute; top:0; left:0; right:0; height:56%; z-index:3; background:linear-gradient(155deg,#39425f,#252c48); clip-path:polygon(0 0,50% 100%,100% 0); transform-origin:top; transition:transform .5s; border-radius:12px 12px 0 0; }
   .envelope.open .env-flap{ transform:rotateX(180deg); }
-  .env-seal{ position:absolute; left:50%; top:53%; transform:translate(-50%,-50%); z-index:4; width:52px; height:52px; border-radius:50%; background:rgba(245,185,66,.12); border:1px solid rgba(245,185,66,.45); display:flex; align-items:center; justify-content:center; font-size:25px; transition:opacity .35s ease, transform .35s ease; }
-  .envelope.open .env-seal{ opacity:0; transform:translate(-50%,-50%) scale(.6); }
-
-  .letter-full{ position:fixed; inset:0; z-index:9500; background:rgba(8,10,18,.94); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:18px; opacity:0; pointer-events:none; transition:opacity .3s ease; }
+  .env-seal{ position:absolute; left:50%; top:53%; transform:translate(-50%,-50%); z-index:4; width:52px; height:52px; border-radius:50%; background:rgba(245,185,66,.12); border:1px solid rgba(245,185,66,.45); display:flex; align-items:center; justify-content:center; font-size:25px; }
+  .letter-full{ position:fixed; inset:0; z-index:9500; background:rgba(8,10,18,.94); display:flex; align-items:center; justify-content:center; padding:18px; opacity:0; pointer-events:none; transition:opacity .3s; }
   .letter-full.open{ opacity:1; pointer-events:auto; }
-  .lf-paper{ width:100%; max-width:680px; max-height:92vh; overflow:auto; background:linear-gradient(#fbf7ee, #f1e9d6); border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.55); padding:40px 30px; display:flex; flex-direction:column; transform:scale(.96) translateY(12px); transition:transform .35s ease; }
-  .letter-full.open .lf-paper{ transform:none; }
-  .lf-close{ position:absolute; top:16px; right:16px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-  .lf-greeting{ font-family:var(--f); color:#8a7757; font-size:1.15rem; margin-bottom:10px; }
-  .lf-body{ font-family:var(--f); font-size:1.15rem; line-height:2.1; color:#544a36; white-space:pre-line; }
-  .lf-sign{ font-family:var(--f); text-align:right; color:#8a7757; font-size:1.05rem; margin-top:24px; }
+  .lf-paper{ width:100%; max-width:680px; max-height:92vh; overflow:auto; background:linear-gradient(#fbf7ee,#f1e9d6); border-radius:14px; padding:40px 30px; display:flex; flex-direction:column; }
+  .lf-close{ position:absolute; top:16px; right:16px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:22px; cursor:pointer; }
+  .lf-greeting{ color:#8a7757; font-size:1.15rem; margin-bottom:10px; }
+  .lf-body{ font-size:1.15rem; line-height:2.1; color:#544a36; white-space:pre-line; }
+  .lf-sign{ text-align:right; color:#8a7757; font-size:1.05rem; margin-top:24px; }
 
   footer{ max-width:1180px; margin:0 auto; padding:40px 28px 60px; color:var(--muted); font-size:.8rem; text-align:center; border-top:1px solid var(--card-border); }
 
-  /* ===== 響應式 ===== */
-  @media (max-width: 900px){
+  @media (max-width:900px){
     .layout{ display:flex; flex-direction:column; }
-    .map-wrap{ order:1; position:sticky; top:0; height:45vh; min-height:0; z-index:20; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+    .map-wrap{ order:1; position:sticky; top:0; height:42vh; min-height:0; z-index:20; }
     #map{ position:static; width:100%; height:100%; }
     .story{ order:2; padding-top:24px; padding-bottom:40px; }
+    .stats{ grid-template-columns:repeat(2,1fr); gap:20px; }
     header{ padding:42px 20px 20px; }
-    .stats{ grid-template-columns:repeat(2, 1fr); gap:20px; }
-    .map-chip{ top:14px; font-size:.8rem; padding:7px 14px; }
-    .photo, .gallery{ height:210px; }
-    .card-body{ padding:18px 20px 20px; }
-    .gallery-btn{ width:30px; height:30px; }
-    .sec-head{ padding-top:52px; }
-    .day-cover{ height:170px; }
-    .scrapbook-grid{ grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:14px; }
-  }
-  @media (max-width: 480px){
-    h1{ font-size:2rem; }
-    .stop-title{ font-size:1.25rem; }
-    .stop-desc{ font-size:.95rem; }
-    .stop-card{ padding-left:50px; }
-    .dd-media .photo, .dd-media .gallery{ height:200px; }
-    .lf-paper{ padding:30px 20px; }
     .day-cover{ height:150px; }
-    .cov-title{ font-size:1rem; }
+    .stays-map{ height:320px; }
   }
 </style>
 </head>
@@ -223,11 +170,11 @@
 
 <header>
   <div class="bar">
-    <div class="eyebrow" id="ui-eyebrow">旅行手札 · A TRAVEL JOURNAL</div>
+    <div class="eyebrow" id="ui-eyebrow">美西公路之旅 · ROAD TRIP</div>
     <button id="lang-btn" class="lang-btn" aria-label="切換語言">🌐 EN</button>
   </div>
   <h1 id="ui-title">美西公路之旅</h1>
-  <div class="subtitle" id="ui-subtitle">從城市到荒野的旅程 · <i>West Coast Road Trip</i></div>
+  <div class="subtitle" id="ui-subtitle">12 天 · 從鳳凰城到拉斯維加斯</div>
   <div class="stats" id="stats"></div>
 </header>
 
@@ -244,9 +191,19 @@
     <div class="sec-head">
       <div class="eyebrow" id="ui-diary-eyebrow">每日札記</div>
       <h2 id="ui-diary-title">翻開每一天</h2>
-      <p class="sec-sub" id="ui-diary-sub">點開每一天，看照片與文字</p>
+      <p class="sec-sub" id="ui-diary-sub">點開每一天，看當天的行程</p>
     </div>
     <div class="diary-grid" id="day-grid"></div>
+  </section>
+
+  <section class="sec" id="stays-section">
+    <div class="sec-head">
+      <div class="eyebrow" id="ui-stays-eyebrow">住宿地圖</div>
+      <h2 id="ui-stays-title">每晚的落腳處</h2>
+      <p class="sec-sub" id="ui-stays-sub">點圖釘，看看第幾晚與照片</p>
+    </div>
+    <div class="stays-map" id="stays-map"></div>
+    <p class="stays-remind" id="stays-remind"></p>
   </section>
 
   <section class="scrapbook" id="scrapbook">
@@ -264,378 +221,288 @@
       <h2 id="ui-letter-title">一封信，寄給未來的你</h2>
     </div>
     <p class="envelope-hint" id="ui-letter-hint">點一下信封，展開整封信</p>
-    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="打開信封">
-      <div class="env-body"></div>
-      <div class="env-flap"></div>
-      <div class="env-seal">💌</div>
+    <div class="envelope" id="envelope" role="button" tabindex="0">
+      <div class="env-body"></div><div class="env-flap"></div><div class="env-seal">💌</div>
     </div>
   </section>
 </main>
 
-<footer>
-  <span id="footer-note"></span> &nbsp;|&nbsp; <span id="footer-map"></span>
-</footer>
+<footer><span id="footer-note"></span> &nbsp;|&nbsp; <span id="footer-map"></span></footer>
 
 <div class="day-detail" id="day-detail">
   <div class="dd-inner">
-    <button class="dd-close" id="dd-close" aria-label="關閉">×</button>
-    <span class="dd-day" id="dd-day"></span>
+    <button class="dd-close" id="dd-close">×</button>
+    <span class="dd-date" id="dd-date"></span>
     <h3 class="dd-title" id="dd-title"></h3>
     <div class="dd-media" id="dd-media"></div>
-    <p class="dd-desc" id="dd-desc"></p>
+    <div class="tl" id="dd-timeline"></div>
+    <p class="dd-stay" id="dd-stay"></p>
   </div>
 </div>
 
 <div class="letter-full" id="letter-full">
-  <button class="lf-close" id="lf-close" aria-label="關閉">×</button>
-  <div class="lf-paper">
-    <p class="lf-greeting" id="lf-greeting"></p>
-    <div class="lf-body" id="lf-body"></div>
-    <p class="lf-sign" id="lf-sign"></p>
-  </div>
+  <button class="lf-close" id="lf-close">×</button>
+  <div class="lf-paper"><p class="lf-greeting" id="lf-greeting"></p><div class="lf-body" id="lf-body"></div><p class="lf-sign" id="lf-sign"></p></div>
 </div>
 
-<div class="lightbox" id="lightbox" aria-hidden="true">
-  <button class="lb-close" id="lb-close" aria-label="關閉">×</button>
-  <button class="lb-prev" id="lb-prev" aria-label="上一張">‹</button>
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lb-close">×</button>
+  <button class="lb-prev" id="lb-prev">‹</button>
   <div class="lb-stage" id="lb-stage"></div>
-  <button class="lb-next" id="lb-next" aria-label="下一張">›</button>
+  <button class="lb-next" id="lb-next">›</button>
 </div>
 
 <script>
-/* ============================================================
-   內容設定區
-   ============================================================ */
-const trip = {
-  stops: [
-    { title: "舊金山", titleEn: "San Francisco", en: "San Francisco", day: "Day 1–2", dayZh: "第 1–2 天", icon: "🌉", colors: ["#f9a66c", "#ef5b5b"], photos: [], latlng: [37.7749, -122.4194],
-      desc: "旅程的起點。走過金門大橋、搭上叮叮車，在漁人碼頭吹著海風吃酸麵包蛤蜊濃湯，感受這座城市起伏的山丘與霧中的浪漫。",
-      descEn: "Where the journey begins. Cross the Golden Gate Bridge, ride a cable car, and savor clam chowder in sourdough bread at Fisherman's Wharf — the hills and the fog give this city its romance." },
-    { title: "優勝美地國家公園", titleEn: "Yosemite National Park", en: "Yosemite", day: "Day 3–4", dayZh: "第 3–4 天", icon: "🏔️", colors: ["#3e8e6b", "#8fd3a4"], photos: [], latlng: [37.7456, -119.5936],
-      desc: "從城市走向荒野。仰望巨型花崗岩與酋長岩，漫步在巨杉森林與優勝美地瀑布下，夜晚的星空讓人捨不得眨眼。",
-      descEn: "From city to wilderness. Gaze up at El Capitan and the granite giants, wander among giant sequoias and beneath the waterfalls, and fall in love with a star-filled night sky." },
-    { title: "洛杉磯", titleEn: "Los Angeles", en: "Los Angeles", day: "Day 5–6", dayZh: "第 5–6 天", icon: "🎬", colors: ["#ffb74d", "#ff7043"], photos: [], latlng: [34.0522, -118.2437],
-      desc: "天使之城。在好萊塢星光大道尋找熟悉的名字，到聖塔莫尼卡海灘看夕陽，隔著太平洋幻想家的方向。",
-      descEn: "The city of angels. Hunt for familiar names on the Hollywood Walk of Fame, watch the sunset at Santa Monica Beach, and gaze homeward across the Pacific." },
-    { title: "聖地牙哥", titleEn: "San Diego", en: "San Diego", day: "Day 7–8", dayZh: "第 7–8 天", icon: "🌊", colors: ["#4fc3f7", "#0288d1"], photos: [], latlng: [32.7157, -117.1611],
-      desc: "慵懶的南加州海濱。拉荷亞海灣的海獅、巴爾波亞公園的西班牙式建築，還有永遠好天氣的海岸公路。",
-      descEn: "A laid-back Southern California coast. Sea lions at La Jolla Cove, Spanish-style architecture at Balboa Park, and coastal highways under endlessly good weather." },
-    { title: "拉斯維加斯", titleEn: "Las Vegas", en: "Las Vegas", day: "Day 9–10", dayZh: "第 9–10 天", icon: "✨", colors: ["#b388ff", "#e040fb"], photos: [], latlng: [36.1699, -115.1398],
-      desc: "沙漠中的不夜城。白天在飯店大道穿梭，夜晚被霓虹與噴泉秀包圍，像走進一場華麗的夢。",
-      descEn: "A sleepless city in the desert. Stroll the Strip by day, then get wrapped in neon and fountain shows by night — like walking into a dazzling dream." },
-    { title: "大峽谷國家公園", titleEn: "Grand Canyon National Park", en: "Grand Canyon", day: "Day 11–12", dayZh: "第 11–12 天", icon: "🏜️", colors: ["#d07b52", "#8d3b3b"], photos: [], latlng: [36.0566, -112.1251],
-      desc: "見證億萬年的地質刻痕。在南緣看日出把峽谷染成金紅，站在懸崖邊，才知道人類有多渺小。",
-      descEn: "Witness a billion years of geology. Watch sunrise paint the canyon gold and crimson from the South Rim, and feel how small we are at the edge." },
-    { title: "羚羊峽谷 & 馬蹄灣", titleEn: "Antelope Canyon & Horseshoe Bend", en: "Antelope Canyon & Horseshoe Bend", day: "Day 13–14", dayZh: "第 13–14 天", icon: "🌅", colors: ["#f5b942", "#ef8e3c"], photos: [], latlng: [36.8791, -111.5104],
-      desc: "旅程的壓軸。光影在羚羊峽谷的石壁上流動，馬蹄灣的科羅拉多河轉了 270 度的彎，為這趟旅程畫下句點。",
-      descEn: "The grand finale. Light streams through the sandstone walls of Antelope Canyon, and the Colorado River bends 270 degrees at Horseshoe Bend — a fitting close to the journey." }
-  ]
-};
+const PALETTE = ["#e74c3c","#e67e22","#f1c40f","#2ecc71","#1abc9c","#3498db","#9b59b6","#e84393","#16a085","#d35400","#8e44ad","#27ae60"];
 
-const stops = trip.stops;
-
-const scrapbook = [
-  { cap:"金門大橋", capEn:"Golden Gate Bridge", icon:"🌉", colors:["#f9a66c","#ef5b5b"], photos:[] },
-  { cap:"叮叮車", capEn:"Cable Car", icon:"🚋", colors:["#e05656","#f6a06a"], photos:[] },
-  { cap:"巨杉森林", capEn:"Giant Sequoias", icon:"🌲", colors:["#3e8e6b","#8fd3a4"], photos:[] },
-  { cap:"星空下", capEn:"A Field of Stars", icon:"🌌", colors:["#2c3e50","#4a6b8a"], photos:[] },
-  { cap:"海灘夕陽", capEn:"Beach Sunset", icon:"🌅", colors:["#ffb74d","#ff7043"], photos:[] },
-  { cap:"海獅", capEn:"Sea Lions", icon:"🦭", colors:["#4fc3f7","#0288d1"], photos:[] },
-  { cap:"霓虹", capEn:"Neon", icon:"✨", colors:["#b388ff","#e040fb"], photos:[] },
-  { cap:"日出", capEn:"Sunrise", icon:"🌄", colors:["#d07b52","#8d3b3b"], photos:[] },
-  { cap:"羚羊峽谷", capEn:"Antelope Canyon", icon:"🪨", colors:["#f5b942","#ef8e3c"], photos:[] },
-  { cap:"咖啡", capEn:"Coffee", icon:"☕", colors:["#b98a5f","#d9b98a"], photos:[] },
-  { cap:"回家", capEn:"Going Home", icon:"✈️", colors:["#16a085","#2ecc71"], photos:[] },
-  { cap:"遠山", capEn:"Mountains", icon:"🏔️", colors:["#5b7a9d","#a3c4d9"], photos:[] },
-  { cap:"摩天輪", capEn:"Ferris Wheel", icon:"🎡", colors:["#e74c3c","#f39c12"], photos:[] },
-  { cap:"橋上霧", capEn:"Fog on the Bridge", icon:"🌁", colors:["#7f8c8d","#bdc3c7"], photos:[] },
-  { cap:"松鼠", capEn:"Squirrel", icon:"🐿️", colors:["#8e6e53","#c9a66b"], photos:[] },
-  { cap:"鬆餅早餐", capEn:"Pancakes", icon:"🥞", colors:["#e67e22","#f5cba7"], photos:[] },
-  { cap:"筆直公路", capEn:"Open Road", icon:"🛣️", colors:["#34495e","#5d6d7e"], photos:[] },
-  { cap:"仙人掌", capEn:"Cactus", icon:"🌵", colors:["#2e7d32","#81c784"], photos:[] }
+const days = [
+  { date:"10/4", title:"飛抵鳳凰城", en:"Arrive in Phoenix", icon:"✈️", points:[], stay:{ latlng:[35.21510,-111.57816], note:"剛下飛機，直奔住宿休息" } },
+  { date:"10/5", title:"羚羊谷 · 馬蹄灣", en:"Antelope Canyon & Horseshoe Bend", icon:"🪨", points:[{name:"羚羊谷",latlng:[36.90201,-111.41007]},{name:"馬蹄灣",latlng:[36.87974,-111.51040]}], stay:null },
+  { date:"10/6", title:"大峽谷 → 拉斯維加斯", en:"Grand Canyon → Las Vegas", icon:"🏜️", points:[{name:"大峽谷日出",latlng:[36.06168,-112.10773]},{name:"天空步道",latlng:[36.01195,-113.81097]},{name:"Vegas 招牌",latlng:[36.08198,-115.17280]},{name:"直升機體驗",latlng:[36.07897,-115.17199]}], stay:{ latlng:[36.23059,-115.28785], note:"" } },
+  { date:"10/7", title:"Amargosa → 太浩湖", en:"Amargosa → Lake Tahoe", icon:"🌌", points:[{name:"Amargosa Valley",latlng:[36.64350,-116.39590]},{name:"Kiva Beach 星空",latlng:[38.93866,-120.04075]}], stay:null },
+  { date:"10/8", title:"太浩湖 · Kiva Beach", en:"Lake Tahoe · Kiva Beach", icon:"🏔️", points:[{name:"Kiva Beach",latlng:[38.93866,-120.04075]},{name:"太浩湖周邊",latlng:[38.95705,-119.94311]}], stay:{ latlng:[37.78773,-122.41097], note:"" } },
+  { date:"10/9", title:"舊金山一日", en:"San Francisco", icon:"🌉", points:[{name:"阿爾卡特拉斯島",latlng:[37.82654,-122.42249]},{name:"漁人碼頭",latlng:[37.80858,-122.41569]},{name:"Pier 39",latlng:[37.81080,-122.41126]},{name:"金門大橋",latlng:[37.80803,-122.47403]}], stay:{ latlng:[37.41461,-121.91392], note:"" } },
+  { date:"10/10", title:"矽谷 · 史丹佛", en:"Silicon Valley · Stanford", icon:"💻", points:[{name:"Google 園區",latlng:[37.42178,-122.08088]},{name:"Apple Park",latlng:[37.33281,-122.00550]},{name:"史丹福大學",latlng:[37.42846,-122.16996]}], stay:{ latlng:[35.44058,-119.07584], note:"" } },
+  { date:"10/11", title:"洛杉磯 · 好萊塢", en:"Los Angeles · Hollywood", icon:"🎬", points:[{name:"Hollywood Sign",latlng:[34.12588,-118.32599]},{name:"星光大道",latlng:[34.10167,-118.34092]},{name:"Griffith 天文台",latlng:[34.11794,-118.30048]}], stay:{ latlng:[34.15435,-118.26306], note:"" } },
+  { date:"10/12", title:"前往賭城", en:"On the Road to Vegas", icon:"🛣️", points:[{name:"Yermo",latlng:[34.90797,-116.84158]},{name:"Sphere",latlng:[36.12011,-115.16193]}], stay:{ latlng:[36.04337,-115.26148], note:"" } },
+  { date:"10/13", title:"拉斯維加斯大道", en:"The Strip", icon:"✨", points:[{name:"Arte Museum",latlng:[36.11036,-115.17449]},{name:"Coca-Cola Store",latlng:[36.10378,-115.17252]},{name:"M&M's",latlng:[36.10328,-115.17265]},{name:"威尼斯人酒店",latlng:[36.12217,-115.17069]}], stay:{ latlng:[36.04337,-115.26148], note:"" } },
+  { date:"10/14", title:"貝拉吉奧之夜", en:"A Night at Bellagio", icon:"🎪", points:[{name:"Bellagio 水舞秀",latlng:[36.11213,-115.17464]},{name:"太陽馬戲團",latlng:[36.11384,-115.17730]}], stay:{ latlng:[36.04337,-115.26148], note:"" } },
+  { date:"10/15", title:"鐵達尼特展", en:"Titanic Exhibition", icon:"🚢", points:[{name:"Esports Arena · 鐵達尼特展",latlng:[36.09556,-115.17553]}], stay:null }
 ];
-
-const letterContent = {
-  body: `親愛的自己，
-
-回望這趟旅程，我想對你說：記得優勝美地那個滿天星斗的夜晚，記得大峽谷日出前摸黑爬山的自己。
-
-（這封信在後端編輯——直接改上面這段文字即可，支援多行、可以寫很長。）`,
-  sign: "— 給未來的自己"
-};
 
 const UI = {
   zh: {
-    eyebrow: "旅行手札 · A TRAVEL JOURNAL", title: "美西公路之旅",
-    subtitle: `從城市到荒野的旅程 · <i>West Coast Road Trip</i>`,
-    statStops: "個停留點", statDays: "天", statStates: "個州", statKm: "公里",
-    chipPrefix: "第 ", chipSuffix: " 站", photoBadge: "📷 照片佔位",
-    mapError: "⚠️ 地圖套件載入失敗，請確認網路連線後重新整理。",
-    diaryEyebrow: "每日札記", diaryTitle: "翻開每一天", diarySub: "點開每一天，看照片與文字",
-    scrapbookEyebrow: "照片剪貼簿", scrapbookTitle: "把風景貼在牆上", scrapbookSub: "一些捨不得刪掉的照片，散落成回憶。",
-    letterEyebrow: "寫給自己", letterTitle: "一封信，寄給未來的你", letterHint: "點一下信封，展開整封信", letterGreeting: "親愛的自己，",
-    footerNote: "示範行程 · 由 AI 生成之旅程地圖範本", footerMap: "地圖 © Esri · OpenStreetMap contributors", switchTo: "EN"
+    eyebrow:"美西公路之旅 · ROAD TRIP", title:"美西公路之旅", subtitle:"12 天 · 從鳳凰城到拉斯維加斯",
+    statDays:"天", statStates:"個州", statPoints:"個停留點", statStays:"晚住宿",
+    chipPrefix:"Day ", chipSuffix:"",
+    photoBadge:"📷 照片佔位", mapError:"⚠️ 地圖套件載入失敗。",
+    diaryEyebrow:"每日札記", diaryTitle:"翻開每一天", diarySub:"點開每一天，看當天的行程",
+    staysEyebrow:"住宿地圖", staysTitle:"每晚的落腳處", staysSub:"點圖釘，看看第幾晚與照片",
+    staysRemind:"（10/5、10/7 的住宿位置待補）",
+    scrapbookEyebrow:"照片剪貼簿", scrapbookTitle:"把風景貼在牆上", scrapbookSub:"一些捨不得刪掉的照片。",
+    letterEyebrow:"寫給自己", letterTitle:"一封信，寄給未來的你", letterHint:"點一下信封，展開整封信", letterGreeting:"親愛的自己，",
+    footerNote:"美西公路之旅 · 2026", footerMap:"地圖 © OpenStreetMap contributors", switchTo:"EN"
   },
   en: {
-    eyebrow: "A Travel Journal · WEST COAST", title: "West Coast Road Trip",
-    subtitle: `From city to wilderness · <i>A journey across the American West</i>`,
-    statStops: "stops", statDays: "days", statStates: "states", statKm: "km",
-    chipPrefix: "Stop ", chipSuffix: "", photoBadge: "📷 Photo placeholder",
-    mapError: "⚠️ Failed to load the map. Please check your connection and refresh.",
-    diaryEyebrow: "Daily Notes", diaryTitle: "Open Each Day", diarySub: "Tap each day to open photos & notes",
-    scrapbookEyebrow: "Photo Scrapbook", scrapbookTitle: "Pinning the Scenery", scrapbookSub: "Photos too good to delete, scattered into memories.",
-    letterEyebrow: "A Letter to Myself", letterTitle: "A letter, addressed to the future you", letterHint: "Tap the envelope to unfold the letter", letterGreeting: "Dear me,",
-    footerNote: "Sample itinerary · AI-generated travel map template", footerMap: "Map © Esri · OpenStreetMap contributors", switchTo: "中文"
+    eyebrow:"West Coast Road Trip", title:"West Coast Road Trip", subtitle:"12 days · Phoenix to Las Vegas",
+    statDays:"days", statStates:"states", statPoints:"stops", statStays:"nights",
+    chipPrefix:"Day ", chipSuffix:"",
+    photoBadge:"📷 Photo placeholder", mapError:"⚠️ Failed to load the map.",
+    diaryEyebrow:"Daily Notes", diaryTitle:"Open Each Day", diarySub:"Tap each day to see its stops",
+    staysEyebrow:"Stays", staysTitle:"Where We Stayed", staysSub:"Tap a pin to see the night & photos",
+    staysRemind:"(Stays on 10/5 and 10/7 to be added)",
+    scrapbookEyebrow:"Photo Scrapbook", scrapbookTitle:"Pinning the Scenery", scrapbookSub:"Photos too good to delete.",
+    letterEyebrow:"A Letter to Myself", letterTitle:"A letter to the future you", letterHint:"Tap the envelope to unfold", letterGreeting:"Dear me,",
+    footerNote:"West Coast Road Trip · 2026", footerMap:"Map © OpenStreetMap contributors", switchTo:"中文"
   }
 };
 
-let lang = 'zh';
-try { lang = localStorage.getItem('trip-lang') || 'zh'; } catch(e){}
+let lang='zh';
+try{ lang=localStorage.getItem('trip-lang')||'zh'; }catch(e){}
 function t(k){ return UI[lang][k]; }
-function stopTitle(s){ return lang === 'zh' ? s.title : s.titleEn; }
-function stopDesc(s){ return lang === 'zh' ? s.desc : s.descEn; }
-function stopDay(s){ return lang === 'zh' ? (s.dayZh || s.day) : s.day; }
+function dayName(d){ return lang==='zh'? d.title : d.en; }
+
+function totalPoints(){ return days.reduce((a,d)=>a+d.points.length,0); }
+function staysCount(){ return days.filter(d=>d.stay && d.stay.latlng).length; }
 
 function buildHeader(){
-  document.getElementById('ui-eyebrow').textContent = t('eyebrow');
-  document.getElementById('ui-title').textContent = t('title');
-  document.getElementById('ui-subtitle').innerHTML = t('subtitle');
-  document.getElementById('lang-btn').innerHTML = `<span>🌐</span><span>${t('switchTo')}</span>`;
-  document.getElementById('stats').innerHTML = `
-    <div class="stat"><b>${stops.length}</b><span>${t('statStops')}</span></div>
-    <div class="stat"><b>14</b><span>${t('statDays')}</span></div>
+  document.getElementById('ui-eyebrow').textContent=t('eyebrow');
+  document.getElementById('ui-title').textContent=t('title');
+  document.getElementById('ui-subtitle').textContent=t('subtitle');
+  document.getElementById('lang-btn').innerHTML=`<span>🌐</span><span>${t('switchTo')}</span>`;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><b>${days.length}</b><span>${t('statDays')}</span></div>
     <div class="stat"><b>3</b><span>${t('statStates')}</span></div>
-    <div class="stat"><b>1,800</b><span>${t('statKm')}</span></div>`;
-  document.getElementById('footer-note').textContent = t('footerNote');
-  document.getElementById('footer-map').textContent = t('footerMap');
+    <div class="stat"><b>${totalPoints()}</b><span>${t('statPoints')}</span></div>
+    <div class="stat"><b>${staysCount()}</b><span>${t('statStays')}</span></div>`;
+  document.getElementById('footer-note').textContent=t('footerNote');
+  document.getElementById('footer-map').textContent=t('footerMap');
 }
 
-function placeholderHTML(s){
-  return `<div class="photo" style="background:linear-gradient(135deg, ${s.colors[0]}, ${s.colors[1]})"><span class="photo-icon">${s.icon}</span><span class="photo-label">${stopTitle(s)}</span><span class="photo-badge">${t('photoBadge')}</span></div>`;
-}
 function isVideo(src){ return /\.(mp4|webm|ogg|mov|m4v)([?#].*)?$/i.test(src); }
 function galleryHTML(photos, alt){
-  const items = photos.map((p,i)=> isVideo(p) ? `<video src="${p}" controls playsinline></video>` : `<img src="${p}" alt="${alt} ${i+1}" loading="lazy">`).join('');
-  const dots = photos.map((_,i)=>`<span class="dot${i===0?' active':''}" data-i="${i}"></span>`).join('');
-  const single = photos.length <= 1;
-  return `<div class="gallery" data-len="${photos.length}"><div class="gallery-track">${items}</div>${single?'':`<button class="gallery-btn prev" aria-label="上一張">‹</button><button class="gallery-btn next" aria-label="下一張">›</button><span class="gallery-count">1 / ${photos.length}</span><div class="dots">${dots}</div>`}</div>`;
+  const items=photos.map((p,i)=> isVideo(p)?`<video src="${p}" controls playsinline></video>`:`<img src="${p}" alt="${alt} ${i+1}">`).join('');
+  const dots=photos.map((_,i)=>`<span class="dot${i===0?' active':''}" data-i="${i}"></span>`).join('');
+  const single=photos.length<=1;
+  return `<div class="gallery" data-len="${photos.length}"><div class="gallery-track">${items}</div>${single?'':`<button class="gallery-btn prev">‹</button><button class="gallery-btn next">›</button><span class="gallery-count">1 / ${photos.length}</span><div class="dots">${dots}</div>`}</div>`;
 }
-function photoHTML(s){ return (s.photos && s.photos.length) ? galleryHTML(s.photos, stopTitle(s)) : placeholderHTML(s); }
-
-function cardHTML(s, i){
-  return `<article class="stop-card" id="card-${i}"><div class="card">${photoHTML(s)}<div class="card-body"><div class="card-head"><h2 class="stop-title">${stopTitle(s)}${lang==='zh'?`<span class="stop-en">${s.en}</span>`:''}</h2><span class="stop-day">${stopDay(s)}</span></div><p class="stop-desc">${stopDesc(s)}</p></div></div></article>`;
-}
-
-function coverHTML(s, i){
-  const num = String(i+1).padStart(2,'0');
-  let media;
-  if (s.photos && s.photos.length){
-    media = isVideo(s.photos[0]) ? `<video src="${s.photos[0]}" muted playsinline preload="metadata"></video>` : `<img src="${s.photos[0]}" alt="${stopTitle(s)}" loading="lazy">`;
-  } else {
-    media = `<div class="cov-ph" style="background:linear-gradient(150deg, ${s.colors[0]}, ${s.colors[1]})"><span class="cov-icon">${s.icon}</span></div>`;
-  }
-  return `<div class="day-cover" data-i="${i}">${media}<div class="cov-meta"><span class="cov-no">DAY ${num}</span><span class="cov-title">${stopTitle(s)}</span></div></div>`;
-}
+function dayPlaceholder(d){ return `<div class="photo" style="background:linear-gradient(135deg, ${PALETTE[days.indexOf(d)%12]}, #1a2038)"><span class="photo-icon">${d.icon}</span><span class="photo-badge">${t('photoBadge')}</span></div>`; }
+function dayMedia(d){ return galleryHTML([], ''); }
 
 function initGalleries(){
-  document.querySelectorAll('.gallery:not([data-bound])').forEach(g => {
+  document.querySelectorAll('.gallery:not([data-bound])').forEach(g=>{
     g.setAttribute('data-bound','1');
-    const track = g.querySelector('.gallery-track');
-    const dots = [...g.querySelectorAll('.dot')];
-    const total = parseInt(g.dataset.len, 10);
-    let idx = 0;
-    const go = n => { idx=(n+total)%total; track.style.transform=`translateX(-${idx*100}%)`; dots.forEach((d,k)=>d.classList.toggle('active',k===idx)); const c=g.querySelector('.gallery-count'); if(c)c.textContent=`${idx+1} / ${total}`; };
+    const track=g.querySelector('.gallery-track'), dots=[...g.querySelectorAll('.dot')], total=parseInt(g.dataset.len,10);
+    let idx=0;
+    const go=n=>{ idx=(n+total)%total; track.style.transform=`translateX(-${idx*100}%)`; dots.forEach((d,k)=>d.classList.toggle('active',k===idx)); const c=g.querySelector('.gallery-count'); if(c)c.textContent=`${idx+1} / ${total}`; };
     const prev=g.querySelector('.prev'), next=g.querySelector('.next');
-    if(prev) prev.onclick=()=>go(idx-1);
-    if(next) next.onclick=()=>go(idx+1);
+    if(prev)prev.onclick=()=>go(idx-1); if(next)next.onclick=()=>go(idx+1);
     dots.forEach(d=>d.onclick=()=>go(+d.dataset.i));
-    let sx=null;
-    g.addEventListener('pointerdown', e=>{ sx=e.clientX; });
-    g.addEventListener('pointerup', e=>{ if(sx===null)return; const dx=e.clientX-sx; if(dx>40)go(idx-1); else if(dx<-40)go(idx+1); sx=null; });
+    let sx=null; g.addEventListener('pointerdown',e=>sx=e.clientX); g.addEventListener('pointerup',e=>{ if(sx===null)return; const dx=e.clientX-sx; if(dx>40)go(idx-1); else if(dx<-40)go(idx+1); sx=null; });
   });
 }
 
-function buildStory(){ document.getElementById('story').innerHTML = stops.map(cardHTML).join(''); }
+function dayCardHTML(d,i){
+  const pts=d.points.map(p=>`<li>${p.name}</li>`).join('') || '<li>—</li>';
+  const stay=d.stay&&d.stay.latlng?`🏠 住宿`+(d.stay.note?` · ${d.stay.note}`:''):(d.stay?'🏠 住宿（待補）':'');
+  return `<article class="day-card" id="card-${i}"><div class="card">${dayPlaceholder(d)}<div class="card-body"><div class="card-head"><h2 class="day-title">${dayName(d)}</h2><span class="day-date">${d.date}</span></div><ul class="pts">${pts}</ul>${stay?`<div class="stay-line">${stay}</div>`:''}</div></div></article>`;
+}
+function coverHTML(d,i){
+  return `<div class="day-cover" data-i="${i}"><div class="cov-ph" style="background:linear-gradient(150deg, ${PALETTE[i%12]}, #1a2038)"><span class="cov-icon">${d.icon}</span></div><div class="cov-meta"><span class="cov-no">DAY ${i+1} · ${d.date}</span><span class="cov-title">${dayName(d)}</span></div></div>`;
+}
+
+function buildStory(){ document.getElementById('story').innerHTML=days.map(dayCardHTML).join(''); }
 function buildDiary(){
-  document.getElementById('ui-diary-eyebrow').textContent = t('diaryEyebrow');
-  document.getElementById('ui-diary-title').textContent = t('diaryTitle');
-  document.getElementById('ui-diary-sub').textContent = t('diarySub');
-  document.getElementById('day-grid').innerHTML = stops.map(coverHTML).join('');
-  document.querySelectorAll('.day-cover').forEach(c => c.addEventListener('click', () => openDiary(+c.dataset.i)));
+  document.getElementById('ui-diary-eyebrow').textContent=t('diaryEyebrow');
+  document.getElementById('ui-diary-title').textContent=t('diaryTitle');
+  document.getElementById('ui-diary-sub').textContent=t('diarySub');
+  document.getElementById('day-grid').innerHTML=days.map(coverHTML).join('');
+  document.querySelectorAll('.day-cover').forEach(c=>c.addEventListener('click',()=>openDiary(+c.dataset.i)));
 }
-function buildScrapbook(){
-  document.getElementById('ui-scrapbook-eyebrow').textContent = t('scrapbookEyebrow');
-  document.getElementById('ui-scrapbook-title').textContent = t('scrapbookTitle');
-  document.getElementById('ui-scrapbook-sub').textContent = t('scrapbookSub');
-  document.getElementById('scrapbook-grid').innerHTML = scrapbook.map(polaroidHTML).join('');
-  document.querySelectorAll('.polaroid').forEach((p,i)=>{
-    p.style.setProperty('--rot', (Math.random()*10-5).toFixed(1)+'deg');
-    p.style.setProperty('--dy', (Math.random()*10-5).toFixed(0)+'px');
-    const data = scrapbook[i];
-    const stage = p.querySelector('.pp-photo, .gallery-track');
-    if(stage) stage.addEventListener('click', ()=>{
-      const cap = (lang==='zh' ? data.cap : data.capEn);
-      const items = (data.photos && data.photos.length) ? data.photos.map(src=>({img:src,cap})) : [{icon:data.icon,colors:data.colors,cap}];
-      openLightbox(items, 0);
-    });
-  });
-}
-function polaroidHTML(p){
-  const cap = lang==='zh' ? p.cap : p.capEn;
-  let media;
-  if(p.photos && p.photos.length) media = galleryHTML(p.photos, cap);
-  else media = `<div class="pp-photo" style="background:linear-gradient(135deg, ${p.colors[0]}, ${p.colors[1]})"><span>${p.icon}</span></div>`;
-  return `<figure class="polaroid">${media}<figcaption class="pp-cap">${cap}</figcaption></figure>`;
-}
-function renderContent(){ buildStory(); buildDiary(); buildScrapbook(); initGalleries(); document.querySelectorAll('.stop-card, .polaroid').forEach(c=>reveal.observe(c)); }
-
 function openDiary(i){
-  const s = stops[i];
-  document.getElementById('dd-day').textContent = stopDay(s);
-  document.getElementById('dd-title').textContent = stopTitle(s);
-  document.getElementById('dd-media').innerHTML = photoHTML(s);
-  document.getElementById('dd-desc').textContent = stopDesc(s);
+  const d=days[i];
+  document.getElementById('dd-date').textContent=`Day ${i+1} · ${d.date}`;
+  document.getElementById('dd-title').textContent=dayName(d);
+  document.getElementById('dd-media').innerHTML=dayPlaceholder(d);
+  document.getElementById('dd-timeline').innerHTML=d.points.map(p=>`<div class="tl-item"><div class="tl-name">${p.name}</div></div>`).join('') || '<div class="tl-item"><div class="tl-name">—</div></div>';
+  document.getElementById('dd-stay').textContent=d.stay && d.stay.latlng ? `🏠 住宿${d.stay.note?'：'+d.stay.note:''}` : (d.stay? '🏠 住宿（位置待補）' : '');
   document.getElementById('day-detail').classList.add('open');
   initGalleries();
 }
 function closeDiary(){ document.getElementById('day-detail').classList.remove('open'); }
-function initDiary(){
-  document.getElementById('dd-close').addEventListener('click', closeDiary);
-  document.getElementById('day-detail').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeDiary(); });
+function initDiary(){ document.getElementById('dd-close').addEventListener('click',closeDiary); document.getElementById('day-detail').addEventListener('click',e=>{ if(e.target===e.currentTarget)closeDiary(); }); }
+
+const scrapbook=[
+  {cap:"金門大橋",capEn:"Golden Gate",icon:"🌉",colors:["#f9a66c","#ef5b5b"],photos:[]},
+  {cap:"大峽谷",capEn:"Grand Canyon",icon:"🏜️",colors:["#d07b52","#8d3b3b"],photos:[]},
+  {cap:"羚羊谷",capEn:"Antelope",icon:"🪨",colors:["#f5b942","#ef8e3c"],photos:[]},
+  {cap:"太浩湖",capEn:"Lake Tahoe",icon:"🏔️",colors:["#3e8e6b","#8fd3a4"],photos:[]},
+  {cap:"水舞秀",capEn:"Fountains",icon:"⛲",colors:["#b388ff","#e040fb"],photos:[]},
+  {cap:"好萊塢",capEn:"Hollywood",icon:"🎬",colors:["#ffb74d","#ff7043"],photos:[]},
+  {cap:"星空",capEn:"Stars",icon:"🌌",colors:["#2c3e50","#4a6b8a"],photos:[]},
+  {cap:"漁人碼頭",capEn:"Wharf",icon:"🌊",colors:["#4fc3f7","#0288d1"],photos:[]},
+  {cap:"史丹佛",capEn:"Stanford",icon:"🎓",colors:["#16a085","#2ecc71"],photos:[]},
+  {cap:"Sphere",capEn:"Sphere",icon:"🔮",colors:["#5b2a86","#8e44ad"],photos:[]},
+  {cap:"公路上",capEn:"On the road",icon:"🛣️",colors:["#34495e","#5d6d7e"],photos:[]},
+  {cap:"咖啡",capEn:"Coffee",icon:"☕",colors:["#b98a5f","#d9b98a"],photos:[]}
+];
+function polaroidHTML(p){ const cap=lang==='zh'?p.cap:p.capEn; const media=`<div class="pp-photo" style="background:linear-gradient(135deg, ${p.colors[0]}, ${p.colors[1]})"><span>${p.icon}</span></div>`; return `<figure class="polaroid">${media}<figcaption class="pp-cap">${cap}</figcaption></figure>`; }
+function buildScrapbook(){
+  document.getElementById('ui-scrapbook-eyebrow').textContent=t('scrapbookEyebrow');
+  document.getElementById('ui-scrapbook-title').textContent=t('scrapbookTitle');
+  document.getElementById('ui-scrapbook-sub').textContent=t('scrapbookSub');
+  document.getElementById('scrapbook-grid').innerHTML=scrapbook.map(polaroidHTML).join('');
+  document.querySelectorAll('.polaroid').forEach((p,i)=>{ p.style.setProperty('--rot',(Math.random()*10-5).toFixed(1)+'deg'); p.style.setProperty('--dy',(Math.random()*10-5).toFixed(0)+'px'); const d=scrapbook[i]; const s=p.querySelector('.pp-photo'); if(s)s.addEventListener('click',()=>openLightbox([{icon:d.icon,colors:d.colors,cap:lang==='zh'?d.cap:d.capEn}],0)); });
 }
 
-let lbItems=[], lbIndex=0;
-function renderLightbox(){
-  const stage=document.getElementById('lb-stage'); const it=lbItems[lbIndex];
-  if(it.img){
-    if(isVideo(it.img)) stage.innerHTML=`<video src="${it.img}" controls playsinline autoplay></video>`;
-    else stage.innerHTML=`<img src="${it.img}" alt="照片">`;
-  }
-  else stage.innerHTML=`<div class="lb-ph" style="background:linear-gradient(135deg, ${it.colors[0]}, ${it.colors[1]})"><span style="font-size:90px">${it.icon}</span></div>`;
-  if(it.cap) stage.insertAdjacentHTML('beforeend',`<div class="lb-caption">${it.cap}</div>`);
-  document.getElementById('lb-prev').style.display = lbItems.length>1?'flex':'none';
-  document.getElementById('lb-next').style.display = lbItems.length>1?'flex':'none';
-}
+let lbItems=[],lbIndex=0;
+function renderLightbox(){ const stage=document.getElementById('lb-stage'); const it=lbItems[lbIndex]; if(it.img){ if(isVideo(it.img))stage.innerHTML=`<video src="${it.img}" controls playsinline autoplay></video>`; else stage.innerHTML=`<img src="${it.img}">`; } else stage.innerHTML=`<div class="lb-ph" style="background:linear-gradient(135deg, ${it.colors[0]}, ${it.colors[1]})"><span style="font-size:90px">${it.icon}</span></div>`; if(it.cap)stage.insertAdjacentHTML('beforeend',`<div class="lb-caption">${it.cap}</div>`); document.getElementById('lb-prev').style.display=lbItems.length>1?'flex':'none'; document.getElementById('lb-next').style.display=lbItems.length>1?'flex':'none'; }
 function openLightbox(items,idx){ lbItems=items; lbIndex=idx||0; renderLightbox(); document.getElementById('lightbox').classList.add('open'); }
 function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); }
 function lbNav(d){ lbIndex=(lbIndex+d+lbItems.length)%lbItems.length; renderLightbox(); }
-function initLightbox(){
-  document.getElementById('lb-close').addEventListener('click', closeLightbox);
-  document.getElementById('lb-prev').addEventListener('click', ()=>lbNav(-1));
-  document.getElementById('lb-next').addEventListener('click', ()=>lbNav(1));
-  document.getElementById('lightbox').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeLightbox(); });
-}
+function initLightbox(){ document.getElementById('lb-close').addEventListener('click',closeLightbox); document.getElementById('lb-prev').addEventListener('click',()=>lbNav(-1)); document.getElementById('lb-next').addEventListener('click',()=>lbNav(1)); document.getElementById('lightbox').addEventListener('click',e=>{ if(e.target===e.currentTarget)closeLightbox(); }); }
 
-function buildLetter(){
-  document.getElementById('ui-letter-eyebrow').textContent = t('letterEyebrow');
-  document.getElementById('ui-letter-title').textContent = t('letterTitle');
-  document.getElementById('ui-letter-hint').textContent = t('letterHint');
-  document.getElementById('lf-greeting').textContent = t('letterGreeting');
-  document.getElementById('lf-body').textContent = letterContent.body;
-  document.getElementById('lf-sign').textContent = letterContent.sign;
-}
+const letterContent={ body:`親愛的自己，\n\n這趟 12 天的公路旅行，從鳳凰城一路開到拉斯維加斯，看見了峽谷、湖泊與星空，也遇見了勇敢的自己。\n\n（這封信在後端編輯——直接改這段文字即可。）`, sign:"— 給未來的自己" };
+function buildLetter(){ document.getElementById('ui-letter-eyebrow').textContent=t('letterEyebrow'); document.getElementById('ui-letter-title').textContent=t('letterTitle'); document.getElementById('ui-letter-hint').textContent=t('letterHint'); document.getElementById('lf-greeting').textContent=t('letterGreeting'); document.getElementById('lf-body').textContent=letterContent.body; document.getElementById('lf-sign').textContent=letterContent.sign; }
 function openLetter(){ document.getElementById('envelope').classList.add('open'); document.getElementById('letter-full').classList.add('open'); }
 function closeLetter(){ document.getElementById('letter-full').classList.remove('open'); document.getElementById('envelope').classList.remove('open'); }
-function setupLetter(){
-  document.getElementById('envelope').addEventListener('click', openLetter);
-  document.getElementById('lf-close').addEventListener('click', closeLetter);
-  document.getElementById('letter-full').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeLetter(); });
-}
+function setupLetter(){ document.getElementById('envelope').addEventListener('click',openLetter); document.getElementById('lf-close').addEventListener('click',closeLetter); document.getElementById('letter-full').addEventListener('click',e=>{ if(e.target===e.currentTarget)closeLetter(); }); }
 
-const reveal = new IntersectionObserver(entries => { entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in-view'); }); }, { threshold: 0.1 });
+const reveal=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting)e.target.classList.add('in-view'); }),{threshold:.1});
 function escHandler(e){ if(e.key==='Escape'){ closeDiary(); closeLetter(); closeLightbox(); } }
-document.addEventListener('keydown', escHandler);
+document.addEventListener('keydown',escHandler);
 
-buildHeader();
-renderContent();
-buildLetter();
-setupLetter();
-initDiary();
-initLightbox();
+function renderContent(){ buildStory(); buildDiary(); buildScrapbook(); initGalleries(); document.querySelectorAll('.day-card,.polaroid').forEach(c=>reveal.observe(c)); }
 
-document.getElementById('lang-btn').addEventListener('click', ()=>{
-  lang = lang==='zh' ? 'en' : 'zh';
-  try { localStorage.setItem('trip-lang', lang); } catch(e){}
-  buildHeader(); renderContent(); buildLetter();
-  activeIndex = -1; computeActive();
-});
+buildHeader(); renderContent(); buildLetter(); setupLetter(); initDiary(); initLightbox();
 
-const isTouch = window.matchMedia('(pointer:coarse)').matches;
-const chip = document.getElementById('map-chip');
-const coords = stops.map(s=>s.latlng);
-let map=null, markers=[], traveledLine=null, futureLine=null;
-let routeIndexNow=0, rafId=null, activeIndex=-1, ticking=false;
+document.getElementById('lang-btn').addEventListener('click',()=>{ lang=lang==='zh'?'en':'zh'; try{localStorage.setItem('trip-lang',lang);}catch(e){} buildHeader(); renderContent(); buildLetter(); activeIndex=-1; computeActive(); });
 
-function showMapError(){
-  const el=document.getElementById('map');
-  if(el) el.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#8b94ad;font-size:.95rem;">${t('mapError')}</div>`;
+/* ---------- 地圖 ---------- */
+const isTouch=window.matchMedia('(pointer:coarse)').matches;
+const chip=document.getElementById('map-chip');
+let map=null, dayRoutes=[], dayMarkers=[], activeIndex=-1, ticking=false;
+
+function dayFirstLoc(d){ if(d.points.length) return d.points[0].latlng; if(d.stay&&d.stay.latlng) return d.stay.latlng; return null; }
+function dayLastLoc(d){ if(d.stay&&d.stay.latlng) return d.stay.latlng; if(d.points.length) return d.points[d.points.length-1].latlng; return null; }
+
+function showMapError(){ const el=document.getElementById('map'); if(el) el.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#8b94ad;">${t('mapError')}</div>`; }
+
+function highlightDay(i){
+  dayRoutes.forEach((r,k)=>{ if(r) r.setStyle({ weight:k===i?5:2.5, opacity:k===i?1:.5 }); });
+  dayMarkers.forEach((m,k)=>m && m.getElement() && m.getElement().classList.toggle('is-active', k===i));
+  const d=days[i]; if(chip) chip.innerHTML=`<b>${t('chipPrefix')}${i+1}</b>${dayName(d)} · ${d.date}`;
 }
-
-const SEG=60;
-function samplePathTo(index){
-  const pts=[coords[0]];
-  for(let i=1;i<=index;i++){ const a=coords[i-1],b=coords[i]; for(let s=1;s<=SEG;s++){ const f=s/SEG; pts.push([a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f]); } }
-  return pts;
-}
-const easeInOut = p => (p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2);
-
-function animateRouteTo(index){
-  if(!traveledLine){ routeIndexNow=index; return; }
-  if(index===routeIndexNow) return;
-  const forward = index>routeIndexNow; routeIndexNow=index;
-  if(!forward){ cancelAnimationFrame(rafId); traveledLine.setLatLngs(coords.slice(0,index+1)); return; }
-  const target=samplePathTo(index); const cur=traveledLine.getLatLngs()||[];
-  const startLen=cur.length, endLen=target.length; const t0=performance.now(); cancelAnimationFrame(rafId);
-  (function frame(t){ const p=Math.min(1,(t-t0)/850); const n=Math.round(startLen+(endLen-startLen)*easeInOut(p)); traveledLine.setLatLngs(target.slice(0,n)); if(p<1) rafId=requestAnimationFrame(frame); else traveledLine.setLatLngs(coords.slice(0,index+1)); })(t0);
-}
-
-function setActive(i){
-  if(i===activeIndex) return; activeIndex=i;
-  document.querySelectorAll('.stop-card').forEach((c,k)=>c.classList.toggle('active',k===i));
-  if(chip) chip.innerHTML=`<b>${t('chipPrefix')}${i+1}${t('chipSuffix')}</b>${stopTitle(stops[i])}`;
-  if(!map) return;
-  markers.forEach((m,k)=>m.getElement().classList.toggle('is-active',k===i));
-  map.flyTo(stops[i].latlng, 6, { duration:1.15 });
-  animateRouteTo(i);
-}
+function setActive(i){ if(i===activeIndex)return; activeIndex=i; highlightDay(i); }
 function computeActive(){
   ticking=false; const lineY=window.innerHeight*(isTouch?0.35:0.55);
-  const cards=[...document.querySelectorAll('.stop-card')]; let idx=0;
+  const cards=[...document.querySelectorAll('.day-card')]; let idx=0;
   cards.forEach((c,i)=>{ if(c.getBoundingClientRect().top<=lineY) idx=i; });
   setActive(idx);
 }
 
 function initTripMap(){
   if(!window.L){ showMapError(); return; }
-  map = L.map('map', { scrollWheelZoom:false, dragging: !isTouch, zoomControl:false });
+  map=L.map('map',{ scrollWheelZoom:false, dragging:true, zoomControl:false });
   L.control.zoom({ position:'bottomright' }).addTo(map);
+  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{ attribution:'&copy; OpenStreetMap contributors', maxZoom:19 });
+  const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{ attribution:'&copy; Esri & OpenStreetMap contributors', maxZoom:19 });
+  osm.on('tileerror',()=>{ if(!map.__fallback){ map.__fallback=true; osm.remove(); esri.addTo(map); } });
+  osm.addTo(map);
 
-  const osmColor = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'&copy; OpenStreetMap contributors', maxZoom:19 });
-  const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution:'&copy; Esri & OpenStreetMap contributors', maxZoom:19 });
-  osmColor.on('tileerror', function(){ if(!map.__fallback){ map.__fallback=true; osmColor.remove(); esriStreet.addTo(map); } });
-  osmColor.addTo(map);
-
-  futureLine = L.polyline(coords, { color:'#94a3b8', weight:2, opacity:.85, dashArray:'6 10' }).addTo(map);
-  traveledLine = L.polyline([], { className:'traveled-line', color:'#e53e3e', weight:3.5, opacity:.95 }).addTo(map);
-  markers = stops.map((s,i)=>{
-    const icon = L.divIcon({ className:'stop-marker', html:`<span>${i+1}</span>`, iconSize:[34,34], iconAnchor:[17,17] });
-    const m = L.marker(s.latlng, { icon }).addTo(map);
-    m.on('click', ()=>document.getElementById('card-'+i).scrollIntoView({ behavior:'smooth', block:'center' }));
-    return m;
+  const allLatlngs=[];
+  days.forEach((d,di)=>{
+    const color=PALETTE[di%PALETTE.length];
+    const latlngs=d.points.map(p=>p.latlng);
+    if(d.stay&&d.stay.latlng) latlngs.push(d.stay.latlng);
+    if(latlngs.length) allLatlngs.push(...latlngs);
+    if(latlngs.length>1){ const r=L.polyline(latlngs,{ color, weight:3, opacity:.85 }).addTo(map); dayRoutes.push(r); } else { dayRoutes.push(null); }
+    d.points.forEach(p=>{ L.circleMarker(p.latlng,{ radius:5, weight:1.5, color:'#fff', fillColor:color, fillOpacity:1 }).addTo(map).bindTooltip(`${d.date} · ${p.name}`,{direction:'top'}); });
+    const first=latlngs[0]; if(first){ const icon=L.divIcon({ className:'stop-marker', html:`<span>${di+1}</span>`, iconSize:[34,34], iconAnchor:[17,17] }); const m=L.marker(first,{icon}).addTo(map); m.on('click',()=>document.getElementById('card-'+di).scrollIntoView({behavior:'smooth',block:'center'})); dayMarkers.push(m); } else dayMarkers.push(null);
   });
+  for(let i=0;i<days.length-1;i++){ const a=dayLastLoc(days[i]), b=dayFirstLoc(days[i+1]); if(a&&b) L.polyline([a,b],{ color:'#94a3b8', weight:1.5, dashArray:'5 7', opacity:.7 }).addTo(map); }
 
-  window.addEventListener('scroll', ()=>{ if(!ticking){ requestAnimationFrame(computeActive); ticking=true; } }, { passive:true });
+  if(allLatlngs.length) map.fitBounds(L.latLngBounds(allLatlngs),{ padding:[40,40] });
 
-  map.fitBounds(L.latLngBounds(coords), { padding:[50,50] });
-  traveledLine.setLatLngs([coords[0]]);
-  setTimeout(()=>setActive(0), 600);
-  setTimeout(()=>{ if(map) map.invalidateSize(); }, 400);
-  window.addEventListener('resize', ()=>{ if(map) map.invalidateSize(); });
-  window.addEventListener('load', ()=>{ if(map) map.invalidateSize(); });
+  window.addEventListener('scroll',()=>{ if(!ticking){ requestAnimationFrame(computeActive); ticking=true; } },{ passive:true });
+  setTimeout(()=>{ if(map)map.invalidateSize(); },400);
+  window.addEventListener('resize',()=>{ if(map)map.invalidateSize(); });
+  window.addEventListener('load',()=>{ if(map)map.invalidateSize(); });
 }
 
-window.__onLeafletReady = function(){ if(window.L) initTripMap(); else showMapError(); };
-if(window.L){ initTripMap(); }
+/* ---------- 住宿地圖（靜態） ---------- */
+function buildMergedStays(){
+  const out=[];
+  days.forEach((d,i)=>{
+    if(!d.stay || !d.stay.latlng) return;
+    const last=out[out.length-1];
+    if(last && Math.abs(last.latlng[0]-d.stay.latlng[0])<0.0001 && Math.abs(last.latlng[1]-d.stay.latlng[1])<0.0001){
+      last.days.push(i+1); last.date += ', '+d.date;
+    } else {
+      out.push({ days:[i+1], date:d.date, latlng:d.stay.latlng, note:d.stay.note||'' });
+    }
+  });
+  return out;
+}
+function initStaysMap(){
+  if(!window.L) return;
+  const sm=L.map('stays-map',{ scrollWheelZoom:false, dragging:true, zoomControl:false });
+  L.control.zoom({ position:'bottomright' }).addTo(sm);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{ attribution:'&copy; OpenStreetMap contributors', maxZoom:19 }).addTo(sm);
+  const merged=buildMergedStays(); const pts=[];
+  merged.forEach(s=>{
+    const label=s.days.length>1?`D${s.days[0]}–D${s.days[s.days.length-1]}`:`D${s.days[0]}`;
+    const icon=L.divIcon({ className:'stay-marker', html:`<span class="sm-ico">🏠</span><span class="sm-day">${label}</span>`, iconSize:[64,44], iconAnchor:[32,40] });
+    const m=L.marker(s.latlng,{icon}).addTo(sm);
+    m.bindPopup(`<b>第 ${s.days.join('、')} 晚住宿</b><br>${s.date}${s.note?`<br>${s.note}`:''}`);
+    pts.push(s.latlng);
+  });
+  if(pts.length) sm.fitBounds(L.latLngBounds(pts),{ padding:[30,30] });
+  document.getElementById('stays-remind').textContent=t('staysRemind');
+}
+
+window.__onLeafletReady=function(){ if(window.L){ initTripMap(); initStaysMap(); } else showMapError(); };
+if(window.L){ initTripMap(); initStaysMap(); }
 else if(window.__leafletFailed){ showMapError(); }
 </script>
 </body>
