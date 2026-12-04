@@ -96,6 +96,7 @@
   .diary-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
   .day-cover{ position:relative; height:180px; border-radius:14px; overflow:hidden; cursor:pointer; border:1px solid var(--card-border); box-shadow:var(--shadow); background:#000; }
   .day-cover .cov-ph{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+  .day-cover img, .day-cover video{ width:100%; height:100%; object-fit:cover; display:block; }
   .cov-icon{ font-size:46px; }
   .cov-meta{ position:absolute; left:0; right:0; bottom:0; padding:34px 14px 12px; background:linear-gradient(to top, rgba(0,0,0,.78), transparent); display:flex; flex-direction:column; gap:2px; text-align:left; }
   .cov-no{ color:var(--gold); font-size:1rem; }
@@ -122,6 +123,9 @@
   .sm-ico{ font-size:26px; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
   .sm-day{ margin-top:-2px; background:rgba(10,13,24,.9); color:#fff; border-radius:999px; padding:1px 8px; font-size:.72rem; border:1px solid rgba(255,255,255,.2); }
   .stays-remind{ margin-top:12px; text-align:center; color:var(--muted); font-size:.85rem; }
+  .leaflet-popup-content{ font-family:var(--f); }
+  .leaflet-popup .gallery{ height:160px; border-radius:8px; margin-top:10px; }
+  .leaflet-popup .photo{ height:160px; border-radius:8px; margin-top:10px; }
 
   .scrapbook{ max-width:1180px; margin:0 auto; padding:30px 28px 40px; }
   .scrapbook-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px,1fr)); gap:14px; margin-top:16px; }
@@ -364,7 +368,13 @@ function dayHeadHTML(d, di){
   return `<div class="day-head"><span class="dh-no">Day ${di+1}</span><span class="dh-date">${d.date}</span><span class="dh-title">${dayName(d)}</span></div>`;
 }
 function coverHTML(d,i){
-  return `<div class="day-cover" data-i="${i}"><div class="cov-ph" style="background:linear-gradient(150deg, ${PALETTE[i%12]}, #1a2038)"><span class="cov-icon">${d.icon}</span></div><div class="cov-meta"><span class="cov-no">DAY ${i+1} · ${d.date}</span><span class="cov-title">${dayName(d)}</span></div></div>`;
+  let media;
+  if(d.photos && d.photos.length){
+    media = isVideo(d.photos[0]) ? `<video src="${d.photos[0]}" muted playsinline preload="metadata"></video>` : `<img src="${d.photos[0]}" alt="${dayName(d)}">`;
+  } else {
+    media = `<div class="cov-ph" style="background:linear-gradient(150deg, ${PALETTE[i%12]}, #1a2038)"><span class="cov-icon">${d.icon}</span></div>`;
+  }
+  return `<div class="day-cover" data-i="${i}">${media}<div class="cov-meta"><span class="cov-no">DAY ${i+1} · ${d.date}</span><span class="cov-title">${dayName(d)}</span></div></div>`;
 }
 
 function buildStory(){
@@ -383,7 +393,7 @@ function openDiary(i){
   const d=days[i];
   document.getElementById('dd-date').textContent=`Day ${i+1} · ${d.date}`;
   document.getElementById('dd-title').textContent=dayName(d);
-  document.getElementById('dd-media').innerHTML='';
+  document.getElementById('dd-media').innerHTML=(d.photos&&d.photos.length)?galleryHTML(d.photos, dayName(d)):'';
   document.getElementById('dd-timeline').innerHTML=d.points.map(p=>`<div class="tl-item"><div class="tl-name">${p.name}</div><div class="tl-media">${pointMedia(p, PALETTE[i%12])}</div></div>`).join('') || '<div class="tl-item"><div class="tl-name">—</div></div>';
   document.getElementById('dd-stay').textContent=d.stay && d.stay.latlng ? `🏠 住宿${d.stay.note?'：'+d.stay.note:''}` : (d.stay? '🏠 住宿（位置待補）' : '');
   document.getElementById('day-detail').classList.add('open');
@@ -532,11 +542,12 @@ function buildMergedStays(){
   const out=[];
   days.forEach((d,i)=>{
     if(!d.stay || !d.stay.latlng) return;
+    const photos = d.stay.photos || [];
     const last=out[out.length-1];
     if(last && Math.abs(last.latlng[0]-d.stay.latlng[0])<0.0001 && Math.abs(last.latlng[1]-d.stay.latlng[1])<0.0001){
-      last.days.push(i+1); last.date += ', '+d.date;
+      last.days.push(i+1); last.date += ', '+d.date; last.photos = last.photos.concat(photos);
     } else {
-      out.push({ days:[i+1], date:d.date, latlng:d.stay.latlng, note:d.stay.note||'' });
+      out.push({ days:[i+1], date:d.date, latlng:d.stay.latlng, note:d.stay.note||'', photos: photos });
     }
   });
   return out;
@@ -551,7 +562,11 @@ function initStaysMap(){
     const label=s.days.length>1?`D${s.days[0]}–D${s.days[s.days.length-1]}`:`D${s.days[0]}`;
     const icon=L.divIcon({ className:'stay-marker', html:`<span class="sm-ico">🏠</span><span class="sm-day">${label}</span>`, iconSize:[64,44], iconAnchor:[32,40] });
     const m=L.marker(s.latlng,{icon}).addTo(sm);
-    m.bindPopup(`<b>第 ${s.days.join('、')} 晚住宿</b><br>${s.date}${s.note?`<br>${s.note}`:''}`);
+    let popupHtml = `<b>第 ${s.days.join('、')} 晚住宿</b><br>${s.date}`;
+    if(s.note) popupHtml += `<br>${s.note}`;
+    if(s.photos && s.photos.length) popupHtml += galleryHTML(s.photos, '住宿');
+    m.bindPopup(popupHtml, { maxWidth: 280 });
+    m.on('popupopen', initGalleries);
     pts.push(s.latlng);
   });
   if(pts.length) sm.fitBounds(L.latLngBounds(pts),{ padding:[30,30] });
